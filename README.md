@@ -5,6 +5,7 @@
 Built on [Geist Mono](https://vercel.com/font) (SIL OFL 1.1) using a multi-pass `GSUB calt` OpenType state machine + `COLR` v0 / `CPAL` v1 color palettes. Designed for **screen-shares, livestreams, Loom recordings, pair-programming in VS Code/Cursor, terminal demos, and web log viewers**.
 
 > **Live Interactive Specimen & Playground:** [`https://edeyow.github.io/redact-mono/`](https://edeyow.github.io/redact-mono/)
+> **Chrome Extension (One-Key `Alt+Shift+R` Screen-Share Panic Button):** [`edeyow/redact-mono-extension`](https://github.com/edeyow/redact-mono-extension)
 
 ---
 
