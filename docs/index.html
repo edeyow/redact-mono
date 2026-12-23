@@ -25,7 +25,8 @@
 <link rel="preload" href="RedactMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script src="app.js" defer></script>
+<script>document.documentElement.classList.add("js")</script>
+<script src="app.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body>
 
@@ -491,7 +492,7 @@ font-family: "Redact Mono";</pre></div>
         <li><b>Vector PDFs</b> The bars sit on top of live, selectable text</li>
         <li><b>Screen readers</b> They read the secret aloud</li>
         <li><b>Line wraps inside a secret</b> The rest of it can show on the next line. Use <code>white-space: pre</code></li>
-        <li><b>Syntax highlighting in Safari</b> A tag between the key and its value breaks the match</li>
+        <li><b>Syntax highlighting in WebKit</b> In Safari's engine, a tag between a key and its value breaks the match</li>
         <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through</li>
         <li><b>Long email usernames</b> Past 24 characters, the first letters show</li>
         <li><b>A font that failed to load</b> The fallback hides nothing</li>

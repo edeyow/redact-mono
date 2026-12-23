@@ -361,9 +361,10 @@ h4 { font-size: 17px; font-weight: 700; }
   font-palette: var(--bars);
 }
 .pad { font-feature-settings: "calt" var(--calt), "ss01" var(--ss01), "ss02" var(--ss02); }
-.js .pad { z-index: 3; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--w-caret); font-variant-ligatures: no-contextual; font-feature-settings: "calt" 0; }
+.ready .pad { z-index: 3; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--w-caret); font-variant-ligatures: no-contextual; font-feature-settings: "calt" 0; }
 .pad::selection { background: var(--w-pick); color: transparent; }
 .pad::placeholder { color: var(--w-dim); -webkit-text-fill-color: var(--w-dim); opacity: 1; }
+.ready .pad::placeholder { color: transparent; -webkit-text-fill-color: transparent; } /* both layers draw it instead, each in its own color */
 .pad:focus-visible { outline: none; }
 .view:has(.pad:focus-visible) { box-shadow: inset 0 0 0 2px var(--focus); }
 .dim { color: var(--w-dim); }
@@ -851,6 +852,7 @@ figcaption { font-size: 15px; font-weight: 700; }
 .panel { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 28px 48px; padding: 30px 28px 34px; }
 .panel + .panel { border-top: 2px solid var(--ink); }
 .js .panel + .panel { border-top: 0; }
+.js:not(.ready) .panel + .panel { display: none; } /* hold the page still until the tabs arrive */
 .how > * + * { margin-top: 14px; }
 .how h4 { margin-top: 22px; }
 .how h4 + ol { margin-top: 6px; }
@@ -1051,7 +1053,7 @@ figcaption { font-size: 15px; font-weight: 700; }
 
 /* iOS zooms the page into any field set below 16px. The field stays at 16px and is scaled to match the layers. */
 @media (pointer: coarse) {
-  .js .pad {
+  .ready .pad {
     --k: min(1, var(--n) / 16);
     width: calc(100% / var(--k));
     height: calc(100% / var(--k));
@@ -1060,8 +1062,8 @@ figcaption { font-size: 15px; font-weight: 700; }
     transform: scale(var(--k));
     transform-origin: 0 0;
   }
-  .js .composer .pad { padding: calc(10px / var(--k)) calc(14px / var(--k)); }
-  @container mac (max-width: 520px) { .js .pad { padding-inline: calc(14px / var(--k)); } }
+  .ready .composer .pad { padding: calc(10px / var(--k)) calc(14px / var(--k)); }
+  @container mac (max-width: 520px) { .ready .pad { padding-inline: calc(14px / var(--k)); } }
 }
 
 /* Without JavaScript there is one file on screen, the font still redacts it, and the switches still work. */

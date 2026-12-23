@@ -8,7 +8,6 @@
 const $ = (id) => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
 const root = document.documentElement;
-root.classList.add("js"); // from here on the text is drawn by the two layers
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const coarse = matchMedia("(pointer: coarse)");
 // Fake keys are joined from pieces so secret scanners don't flag this repository.
@@ -35,7 +34,7 @@ mac.append(film);
 const pads = Object.fromEntries(all(".pad", win).map((pad) => [pad.closest(".doc").dataset.doc, pad]));
 let scene = "env";
 
-/* A span may wrap a whole comment or a prompt, never part of a secret: Safari
+/* A span may wrap a whole comment or a prompt, never part of a secret: WebKit
    shapes each element separately, so a tag inside KEY=value would stop the match. */
 const PROMPT = /^(?:~\/\S+ % |deploy % |main=# )/;
 function paint(pre, text, placeholder) {
@@ -679,6 +678,7 @@ for (const button of all("[data-copy]")) {
 /* ================================================================ First light */
 
 develop();
+root.classList.add("ready"); // until now the plain textarea was on screen, redacted by the font alone
 report();
 tick();
 load();
