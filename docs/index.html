@@ -3,470 +3,668 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Redact Mono: the font that blacks out your secrets</title>
-<meta name="description" content="An OpenType color font that covers API keys, private keys, passwords, card numbers and emails with black bars as you type. No JavaScript.">
+<title>Redact Mono: the font that covers for you</title>
+<meta name="description" content="An OpenType font that draws black bars over API keys, passwords, card numbers and emails while you type them. The rules are inside the font file. No JavaScript.">
+<link rel="canonical" href="https://edeyow.github.io/redact-mono/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Redact Mono: the font that blacks out your secrets">
-<meta property="og:description" content="Type a password and the font censors it. No JavaScript, no plugin, just OpenType.">
+<meta property="og:site_name" content="Redact Mono">
 <meta property="og:url" content="https://edeyow.github.io/redact-mono/">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="Redact Mono: the font that covers for you">
+<meta property="og:description" content="Share your screen with your .env open. The font blacks out the secrets by itself, with no script reading your text.">
+<meta property="og:image" content="https://edeyow.github.io/redact-mono/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A .env file on a shared screen. Left of a scanner bar the secrets are black bars. Right of it the same text is readable.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Redact Mono: the font that covers for you">
+<meta name="twitter:description" content="Share your screen with your .env open. The font blacks out the secrets by itself, with no script reading your text.">
+<meta name="twitter:image" content="https://edeyow.github.io/redact-mono/og-image.png">
 <meta name="theme-color" content="#007a33">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ddbe86'/%3E%3Crect x='4' y='10' width='24' height='12' fill='%230d0d0d'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='24' fill='%23ecedeb'/%3E%3Cpath fill='%230d0d0d' d='M32 16h48a16 16 0 0 1 16 16v8H80v-8H48v8H32zM32 88h16v24H32zM72 88h16l8 24H80zM8 48h112v32H8z'/%3E%3C/svg%3E">
 <link rel="preload" href="RedactMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono&family=Public+Sans:wght@400..800&display=swap">
+<link rel="preload" href="fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
 </head>
 <body>
 
-<a class="skip" href="#playground">Skip to the playground</a>
+<a class="skip" href="#screen">Skip to the demo</a>
 
-<div class="banner banner-top">
+<div class="banner banner-top" role="region" aria-label="Screen share status">
   <span class="when-on">UNCLASSIFIED // CLEARED FOR SCREEN SHARE</span>
   <span class="when-off">SECRET // STOP SHARING YOUR SCREEN</span>
 </div>
 
-<header class="wrap masthead">
-  <p class="docno">DOCUMENT NO. RM-001 // ZERO-JS OPENTYPE REDACTION</p>
+<header class="wrap top">
+  <a class="wordmark" href="#top"><svg viewBox="0 0 96 96" width="26" height="26" aria-hidden="true"><path d="M16 0h48a16 16 0 0 1 16 16v8H64v-8H32v8H16zM16 72h16v24H16zM56 72h16l8 24H64zM-8 32h112v32H-8z"/></svg>Redact Mono</a>
   <nav aria-label="Page">
-    <a href="#coverage">What it catches</a>
-    <a href="#machine">How it works</a>
-    <a href="#threat">Limits</a>
-    <a href="#get">Get the font</a>
+    <a href="#how">How it works</a>
+    <a href="#coverage">What it covers</a>
+    <a href="#limits">Limits</a>
+    <a href="#extension">Extension</a>
+    <a href="#install">Install</a>
     <a href="https://github.com/edeyow/redact-mono">GitHub</a>
   </nav>
 </header>
 
-<main>
+<main id="top">
 
-<section class="wrap hero" aria-labelledby="title">
-  <div class="measure"><p class="rm live headline">password: hunter2</p></div>
-  <div class="herobar">
-    <div class="switch switch-hero">
-      <label for="redact" aria-hidden="true">
-        <span class="switch-name">REDACTION:</span>
-        <span class="slot"><b class="on">ON</b><b class="off">OFF</b><i></i></span>
-      </label>
-      <button type="button" role="switch" id="redact-hero" aria-label="Redaction" aria-checked="true" hidden></button>
-    </div>
-    <fieldset class="faces">
-      <legend class="sr">Font used for the line above</legend>
-      <label><input type="radio" name="face" id="face-redact" autocomplete="off" checked><span>Redact Mono</span></label>
-      <label><input type="radio" name="face" id="face-geist" autocomplete="off"><span>Geist Mono</span></label>
-    </fieldset>
-    <p class="why">
-      <span class="why-on">The font is hiding seven characters. They're still there.</span>
-      <span class="why-off">Same font, with contextual alternates turned off.</span>
-      <span class="why-geist">Same characters in the ordinary font it's built on.</span>
-    </p>
-  </div>
-  <div class="intro">
-    <h1 id="title">Redact Mono is a font that blacks out secrets as you type them.</h1>
-    <div>
-      <p>API keys, private keys, card numbers and passwords become solid bars the moment they hit the screen. There is no script watching your text. The rules live inside the font file.</p>
+<!-- ================================================================ The bench -->
+<section class="hero wrap" aria-labelledby="title">
+  <div class="pitch">
+    <h1 id="title">The font that covers for you.</h1>
+    <div class="pitch-side">
+      <p>Redact Mono draws black bars over API keys, passwords, card numbers and emails while you type them. The rules are compiled into the font file. No script reads your text.</p>
       <p class="actions">
-        <a class="btn btn-solid" href="RedactMono-Regular.woff2" download>Download WOFF2 <small>44 KB</small></a>
-        <a class="btn btn-solid" href="RedactMono-Regular.ttf" download>Download TTF <small>129 KB</small></a>
-        <a class="btn" href="https://github.com/edeyow/redact-mono">GitHub</a>
+        <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>129 KB</small></a>
+        <a class="btn" href="#extension">Chrome extension</a>
       </p>
     </div>
   </div>
-</section>
 
-<section class="wrap" id="playground" aria-label="Playground">
-  <div class="tabs" role="group" aria-label="Load an example file">
-    <button type="button" data-preset="env" aria-pressed="true">.env Leak</button>
-    <button type="button" data-preset="log" aria-pressed="false">Terminal Debug Log</button>
-    <button type="button" data-preset="incident" aria-pressed="false">Incident Postmortem</button>
-    <button type="button" data-preset="wallet" aria-pressed="false">Crypto Wallet Script</button>
-    <button type="button" data-preset="ticket" aria-pressed="false">Support Ticket</button>
-  </div>
+  <div class="bench">
 
-  <div class="folder">
-    <div class="switch-row">
-      <label class="switch">
-        <input type="checkbox" role="switch" id="redact" aria-label="Redaction" autocomplete="off" checked>
-        <span class="switch-name" aria-hidden="true">REDACTION:</span>
-        <span class="slot" aria-hidden="true"><b class="on">ON</b><b class="off">OFF</b><i></i></span>
-      </label>
-      <div class="readout">
-        <p>The switch flips one CSS property. It even works with JavaScript off.</p>
-        <code class="rm" id="rule" hidden></code>
+    <div class="stage" id="screen" tabindex="-1">
+      <div class="desktop" aria-hidden="true"><span class="rm tape">sk-you.are.live.right.now
+sk-everyone.can.see.this
+sk-put.the.guard.back.down
+sk-you.are.live.right.now
+sk-everyone.can.see.this
+sk-put.the.guard.back.down</span></div>
+
+      <div class="menubar">
+        <p class="menus" id="menus" aria-hidden="true"><b>Code</b><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span></p>
+        <button type="button" class="rec" id="rec" aria-pressed="false" title="Pause the timer"><i aria-hidden="true"></i><span id="rec-label">REC · SHARING SCREEN</span> <span class="rec-time" id="rec-time" aria-hidden="true">00:00</span></button>
+        <p class="clock" id="clock" aria-hidden="true"></p>
       </div>
-    </div>
 
-    <textarea class="rm live" id="pad" rows="14" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Type or paste text to redact" placeholder="Paste a secret here. A fake one, please.">OPENAI_API_KEY=sk-proj-&#57;xK2mPq8vL4nR7wZ1cB5yT0hF3jD6sA
-STRIPE_SECRET=sk_live_&#53;1Nx92kLmPqR8vT2aB3cD4eF
-GITHUB_TOKEN=ghp_&#57;a8b7c6d5e4f3a2b1c0d9e8f7a6b
-AWS_ACCESS_KEY_ID=AKIA&#73;OSFODNN7EXAMPLE
-AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
-PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
-DATABASE_URL=postgres://admin:S3cr3tP4ss!@db.prod.internal:5432/billing
-DB_PASSWORD=supersecretpassword123
-SLACK_WEBHOOK=https://hooks.&#115;lack.com/services/T01234567/B89ABCDEF/xyz987654321
+      <div class="mac" id="mac">
+        <!-- app.js clones .win into a second, unredacted layer that sits on top like film. The scanner moves its clip-path. -->
+        <div class="win win-on" id="win">
+          <div class="titlebar">
+            <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+            <div class="tabs" role="tablist" aria-label="What is on your screen">
+              <button type="button" role="tab" id="t-env" aria-controls="s-env" aria-selected="true">.env <small>VS Code</small></button>
+              <button type="button" role="tab" id="t-zsh" aria-controls="s-zsh" aria-selected="false" tabindex="-1">zsh <small>Terminal</small></button>
+              <button type="button" role="tab" id="t-cloud" aria-controls="s-cloud" aria-selected="false" tabindex="-1">Stripe / AWS <small>Console</small></button>
+              <button type="button" role="tab" id="t-slack" aria-controls="s-slack" aria-selected="false" tabindex="-1">Slack <small>DM</small></button>
+              <button type="button" role="tab" id="t-own" aria-controls="s-own" aria-selected="false" tabindex="-1" class="tab-own">+ Your own</button>
+            </div>
+          </div>
 
-# Safe public config (never redacted):
+          <!-- .env in VS Code -->
+          <div class="scene code" id="s-env" role="tabpanel" aria-labelledby="t-env">
+            <div class="rail" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M9 3.5h6.5L20 8v9.5H9zM4.5 7.5V20.500H15"/></svg>
+              <svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="m15 15 5.500 5.500"/></svg>
+              <svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2.300"/><circle cx="7" cy="18" r="2.300"/><circle cx="17" cy="9" r="2.300"/><path d="M7 8.300v7.400M17 11.300c0 3-4 3-7.500 4.200"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></svg>
+            </div>
+            <div class="files" aria-hidden="true">
+              <b>acme-api</b>
+              <span>src</span>
+              <span class="on">.env</span>
+              <span>.env.example</span>
+              <span>.env.old</span>
+              <span>.env.old.old</span>
+              <span>do-not-commit.txt</span>
+              <span>README.md</span>
+            </div>
+            <div class="doc" data-doc="env">
+              <pre class="ln rm" aria-hidden="true"></pre>
+              <div class="view"><pre class="text rm live" aria-hidden="true"></pre>
+              <textarea class="pad rm" id="pad-env" aria-label="Editable .env file. The bars are drawn by the font." wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"># production. do not screen-share this file
+OPENAI_API_KEY=sk&#45;proj-9xK2mPq8vL4nR7wZ1cB5yT0hF3jD6sA
+STRIPE_SECRET=sk&#95;live&#95;51Nx92kLmPqR8vT2aB3cD4eF
+GITHUB_TOKEN=gh&#112;&#95;9a8b7c6d5e4f3a2b1c0d9e8f7a6b
+AWS_ACCESS_KEY_ID=AK&#73;A&#73;OSFODNN7EXAMPLE
+DATABASE_URL=postgres:&#47;&#47;admin:hunter2@db.prod:5432/billing
+DEPLOYER_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478
+DB_PASSWORD=correct-horse-battery-staple
+ADMIN_EMAIL=founder@startup.io
+SUPPORT_CARD=4242-4242-4242-4242
+
+# config the font leaves alone
 APP_ENV=production
+RELEASE=v1.2.3
 TOKEN_EXPIRY=3600
-AUTH=false</textarea>
+AUTH=false</textarea></div>
+            </div>
+          </div>
 
-    <div class="form">
-      <fieldset class="box box-features">
-        <legend>Redaction style</legend>
-        <label><input type="checkbox" id="ss01" autocomplete="off"><span>Total Blackout <small>ss01, hides prefixes and last digits</small></span></label>
-        <label><input type="checkbox" id="ss02" autocomplete="off"><span>Security Tape <small>ss02, diagonal hatch</small></span></label>
-      </fieldset>
-      <fieldset class="box box-palette">
-        <legend>Bar color</legend>
-        <div class="swatches">
-        <label><input type="radio" name="palette" id="p-ink" autocomplete="off" checked><i class="chip chip-ink"></i><span>CIA Ink <small>For light</small></span></label>
-        <label><input type="radio" name="palette" id="p-chalk" autocomplete="off"><i class="chip chip-chalk"></i><span>Terminal Chalk <small>For dark</small></span></label>
-        <label><input type="radio" name="palette" id="p-red" autocomplete="off"><i class="chip chip-red"></i><span>Classified Red <small>For either</small></span></label>
-        <label><input type="radio" name="palette" id="p-amber" autocomplete="off"><i class="chip chip-amber"></i><span>Stealth Amber <small>For dark</small></span></label>
+          <!-- zsh -->
+          <div class="scene term" id="s-zsh" role="tabpanel" aria-labelledby="t-zsh" hidden>
+            <div class="doc" data-doc="zsh">
+              <div class="view"><pre class="text rm live" aria-hidden="true"></pre>
+              <textarea class="pad rm" id="pad-zsh" aria-label="Editable terminal session. The bars are drawn by the font." wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">~/acme-api % cat .env.local
+STRIPE_SECRET=sk&#95;test&#95;9f2Kd83hGh2LmQp7Rt4sVx
+JWT_SECRET=hunter2-but-longer
+
+~/acme-api % curl -H "Authorization: Be&#97;rer tok_998877665544332211" \
+    https://api.acme.dev/v2/users/42
+{"email": "alice@acme.dev", "apiKey": "my_raw_key_999"}
+
+~/acme-api % ssh deploy@10.24.198.42
+deploy % psql postgres:&#47;&#47;root:hunter2@10.0.0.5:5432/main
+main=# select email, card from customers limit 1;
+ founder@startup.io | 4242-4242-4242-4242
+
+~/acme-api % echo "build v1.2.3 passed, chain 0x5208"
+build v1.2.3 passed, chain 0x5208
+~/acme-api % </textarea></div>
+            </div>
+          </div>
+
+          <!-- Stripe / AWS style console -->
+          <div class="scene cloud" id="s-cloud" role="tabpanel" aria-labelledby="t-cloud" hidden>
+            <p class="address" aria-hidden="true"><span>console.acme.dev/developers/keys</span></p>
+            <div class="scroller" tabindex="0" role="region" aria-label="Example payment and cloud console">
+              <div class="sheet" data-raw>
+                <p class="group">API keys</p>
+                <div class="grid">
+                  <span>Publishable key</span><code class="rm live">pk&#95;live&#95;51Nx92kLmPqR8vT2aB3c</code>
+                  <span>Secret key</span><code class="rm live">sk&#95;live&#95;51Nx92kLmPqR8vT2aB3cD4eF</code>
+                  <span>Webhook signing secret</span><code class="rm live">whs&#101;c&#95;9f2Kd83hGh2LmQp7Rt4s</code>
+                </div>
+                <p class="group">IAM user: deploy</p>
+                <div class="grid">
+                  <span>Access key ID</span><code class="rm live">AK&#73;A&#73;OSFODNN7EXAMPLE</code>
+                  <span>Owner</span><code class="rm live">deploy@acme.dev</code>
+                  <span>Last sign-in from</span><code class="rm live">10.24.198.42</code>
+                </div>
+                <p class="group">Latest payment</p>
+                <div class="grid">
+                  <span>Customer</span><code class="rm live">alice@acme.dev</code>
+                  <span>Card</span><code class="rm live">4242-4242-4242-4242</code>
+                  <span>Tax ID</span><code class="rm live">123-45-6789</code>
+                  <span>Amount</span><code class="rm live">$49.00 succeeded</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slack DM -->
+          <div class="scene chat" id="s-slack" role="tabpanel" aria-labelledby="t-slack" hidden>
+            <div class="files" aria-hidden="true">
+              <b>Acme</b>
+              <span># general</span>
+              <span># deploys</span>
+              <span># incident-409</span>
+              <span class="gap on">Sam, contractor</span>
+              <span>IT help desk</span>
+              <span>Legal</span>
+            </div>
+            <div class="thread">
+              <div class="scroller" tabindex="0" role="region" aria-label="Example direct message">
+                <ol class="msgs" id="msgs" data-raw>
+                  <li><b>Sam</b> <small>10:02</small><p class="rm live">hey, staging is down. can you resend the stripe key?</p></li>
+                  <li class="me"><b>You</b> <small>10:03</small><p class="rm live">security said not to paste keys in here</p></li>
+                  <li><b>Sam</b> <small>10:03</small><p class="rm live">just this once</p></li>
+                  <li class="me"><b>You</b> <small>10:04</small><p class="rm live">sk&#95;live&#95;51Nx92kLmPqR8vT2aB3cD4eF</p><p class="rm live">db is postgres:&#47;&#47;admin:hunter2@db.prod:5432/billing</p></li>
+                  <li><b>Sam</b> <small>10:05</small><p class="rm live">wait. aren't you presenting right now?</p></li>
+                  <li class="me"><b>You</b> <small>10:05</small><p class="rm live">all hands. 40 people. it's fine</p></li>
+                </ol>
+              </div>
+              <form class="composer" id="composer">
+                <div class="doc" data-doc="slack">
+                  <div class="view"><pre class="text rm live" aria-hidden="true"></pre>
+                  <textarea class="pad rm" id="pad-slack" rows="1" aria-label="Message Sam" placeholder="Message Sam. Try a password." wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div>
+                </div>
+                <button type="submit">Send</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Your own text -->
+          <div class="scene code own" id="s-own" role="tabpanel" aria-labelledby="t-own" hidden>
+            <div class="doc" data-doc="own">
+              <pre class="ln rm" aria-hidden="true"></pre>
+              <div class="view"><pre class="text rm live" aria-hidden="true"></pre>
+              <textarea class="pad rm" id="pad-own" aria-label="Type or paste your own text" placeholder="Paste a secret here. A fake one, please." wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea></div>
+            </div>
+          </div>
         </div>
-      </fieldset>
-      <div class="box box-size">
-        <label for="size">Font size <output id="size-out" for="size">15px</output></label>
-        <input type="range" id="size" min="12" max="26" step="1" value="15" autocomplete="off">
       </div>
-      <div class="box box-copy">
-        <button type="button" class="btn btn-solid" id="copy">Copy Raw Text</button>
-        <button type="button" class="btn-text" id="reset">Reset this file</button>
+
+      <div class="scanner" id="scanner" hidden>
+        <span class="beam" aria-hidden="true"></span>
+        <span class="flag flag-l" aria-hidden="true">What the call sees</span>
+        <span class="grip" id="grip" role="slider" tabindex="0" aria-orientation="horizontal" aria-label="Declassify scanner" aria-valuemin="0" aria-valuemax="100" aria-valuenow="58"><b aria-hidden="true">Declassify</b></span>
+        <span class="flag flag-r" aria-hidden="true">What you typed</span>
       </div>
     </div>
 
-    <details class="proof" id="proof" hidden>
-      <summary><span>DOM and clipboard proof</span> <span id="count"></span></summary>
-      <div class="proof-body">
-        <div class="proof-note">
-          <p>This is the text box's real value, printed with redaction off. It updates as you type. It is what JavaScript sees, and exactly what Copy Raw Text copies.</p>
-          <p class="badge" id="badge" hidden></p>
-        </div>
-        <pre class="rm" id="mirror" tabindex="0" role="region" aria-label="The text box's real contents, not redacted"></pre>
+    <!-- The control unit. Plain inputs: style.css reads them with :has(), so redaction works with scripting off. -->
+    <form class="deck" id="deck" aria-label="Redaction controls" autocomplete="off">
+      <i class="screw s1" aria-hidden="true"></i><i class="screw s2" aria-hidden="true"></i><i class="screw s3" aria-hidden="true"></i><i class="screw s4" aria-hidden="true"></i>
+
+      <div class="lcd"><span class="sr">Computed CSS on the redacted layer:</span><pre class="rm" id="lcd">font-feature-settings:
+  "calt" 1;
+font-palette: --redact-ink;
+font-family: "Redact Mono";</pre></div>
+
+      <label class="panic">
+        <input type="checkbox" role="switch" id="redact" aria-label="Redaction" aria-keyshortcuts="Alt+Shift+R" autocomplete="off" checked>
+        <span class="bay" aria-hidden="true">
+          <span class="rm tape bay-tape">sk-peekaboo</span>
+          <span class="plate"><i class="nut"></i><i class="lever"></i></span>
+          <span class="guard"><i class="g-in"></i><i class="g-l"></i><i class="g-r"></i><i class="g-b"></i><b class="g-front">Panic<br>redact</b></span>
+        </span>
+      </label>
+
+      <div class="lamps">
+        <p class="lamp lamp-ok"><i aria-hidden="true"></i>Covered</p>
+        <p class="lamp lamp-bad"><i aria-hidden="true"></i>Exposed</p>
+        <button type="button" class="speaker" id="sound" aria-pressed="false"><i aria-hidden="true"></i><span class="engraved">Sound <span id="sound-state" aria-hidden="true">off</span></span></button>
+        <p class="combo"><span class="sr">Keyboard shortcut:</span><kbd>Alt</kbd><kbd>Shift</kbd><kbd class="hot">R</kbd></p>
+        <p class="engraved dim">Works from anywhere on this page</p>
       </div>
-    </details>
+
+      <div class="keys">
+        <label class="key"><input type="checkbox" id="ss01" autocomplete="off"><span class="cap" aria-hidden="true"><span class="rm cap-ss01">sk-123456</span></span><span class="engraved">Total Blackout</span><code>ss01</code></label>
+        <label class="key"><input type="checkbox" id="ss02" autocomplete="off"><span class="cap" aria-hidden="true"><span class="rm cap-ss02">sk-123456</span></span><span class="engraved">Security Tape</span><code>ss02</code></label>
+      </div>
+
+      <fieldset class="faces">
+        <legend class="sr">Typeface</legend>
+        <label><input type="radio" name="face" id="f-redact" autocomplete="off" checked><span>Redact Mono</span></label>
+        <label><input type="radio" name="face" id="f-geist" autocomplete="off"><span>Geist Mono</span></label>
+      </fieldset>
+
+      <div class="palette" role="radiogroup" aria-label="Bar color">
+        <label class="k1"><input type="radio" name="palette" id="p-ink" autocomplete="off" checked><span class="engraved">CIA Ink</span></label>
+        <label class="k2"><input type="radio" name="palette" id="p-chalk" autocomplete="off"><span class="engraved">Terminal Chalk</span></label>
+        <label class="k3"><input type="radio" name="palette" id="p-red" autocomplete="off"><span class="engraved">Classified Red</span></label>
+        <label class="k4"><input type="radio" name="palette" id="p-amber" autocomplete="off"><span class="engraved">Stealth Amber</span></label>
+        <span class="dial" id="dial" aria-hidden="true"><i></i></span>
+      </div>
+
+      <div class="fader">
+        <label class="engraved" for="size">Text size</label>
+        <input type="range" id="size" min="12" max="24" step="1" value="15" autocomplete="off">
+        <output id="size-out" for="size">15 px</output>
+      </div>
+
+    </form>
   </div>
 
-  <aside class="notice" aria-label="Security notice">
-    <p><strong>SECURITY NOTICE:</strong> Redact Mono hides secrets visually for screen-shares, livestreams, and screenshots. The underlying characters are untouched — copying redacted text still copies the real secrets to your clipboard. Don't paste it into Slack thinking it scrubbed them!</p>
-  </aside>
-  <p class="sr" role="status" id="status"></p>
+  <div class="bench-foot">
+    <p class="hint">Drag the scanner. Type in the window. Then lift the guard and look around: <strong>the bars, the hazard tape and the wallpaper are all text in this font.</strong></p>
+    <div class="proof">
+      <p id="match" role="status"></p>
+      <button type="button" class="btn btn-ink" id="copy">Copy raw text</button>
+      <button type="button" class="btn" id="print" aria-expanded="false" aria-controls="printout">Print the bytes</button>
+    </div>
+  </div>
+
+  <div class="printout" id="printout" hidden>
+    <div class="paper">
+      <p class="paper-head" id="paper-head"></p>
+      <pre class="rm" id="hex" tabindex="0" role="region" aria-label="Hex dump of the raw text"></pre>
+    </div>
+  </div>
 </section>
 
-<section class="wrap" id="coverage" aria-labelledby="coverage-h">
-  <div class="lede">
-    <h2 id="coverage-h">What it catches</h2>
-    <p>Each secret appears twice with identical characters. The first is plain. The second follows the mode you pick here. The red codes are real FOIA exemptions, borrowed from the margins of declassified files.</p>
+<div class="strip" aria-hidden="true"><p class="rm tape">sk-every.stripe.on.this.page.is.typed.select.it.copy.it.and.paste.it.somewhere.then.come.back.and.rotate.your.keys.because.this.font.only.hides.them.it.does.not.delete.them</p></div>
+
+<!-- ================================================================ The light table -->
+<section class="room" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="intro">
+      <h2 id="how-h">How a font does this</h2>
+      <p>A font can swap one glyph for another depending on its neighbors. That's how <i>f</i> and <i>i</i> become a ligature. Redact Mono chains 74 of those lookups into a small state machine. These strips are a recording of HarfBuzz, the text shaper in Chrome and Firefox, running this exact font file one lookup at a time.</p>
+    </div>
+
+    <div class="table" id="table">
+      <div class="rolls" role="group" aria-label="Choose a string to run">
+        <button type="button" data-roll="key" aria-pressed="true"><code>sk&#45;proj-9xK2…</code> API key</button>
+        <button type="button" data-roll="email" aria-pressed="false"><code>alice@acme.dev</code> Email</button>
+        <button type="button" data-roll="card" aria-pressed="false"><code>4242-4242-…</code> Card</button>
+        <button type="button" data-roll="hex" aria-pressed="false"><code>0xac0974be…</code> Private key</button>
+        <button type="button" data-roll="gas" aria-pressed="false"><code>0x5208</code> Gas limit</button>
+      </div>
+
+      <ol class="strips" id="strips">
+        <li data-stage="1">
+          <div class="say"><h3>Trigger</h3><p>The font finds a known prefix, pattern or key name, and turns the first secret character into a marker glyph.</p></div>
+          <div class="film"><div class="frames"></div><p class="edge"></p></div>
+        </li>
+        <li data-stage="2">
+          <div class="say"><h3>Forward</h3><p>A key character after a marker becomes a marker, so one left-to-right pass runs the whole secret.</p></div>
+          <div class="film"><div class="frames"></div><p class="edge"></p></div>
+        </li>
+        <li data-stage="3">
+          <div class="say"><h3>Backward</h3><p>Email usernames go one character per lookup, back from the @. Total Blackout also cuts in here.</p><label class="tick"><input type="checkbox" id="x-ss01" autocomplete="off"> Run it with <code>ss01</code></label></div>
+          <div class="film"><div class="frames"></div><p class="edge"></p></div>
+        </li>
+        <li data-stage="4">
+          <div class="say"><h3>Ink the bars</h3><p>Every marker becomes one glyph, bar.solid.</p><label class="tick"><input type="checkbox" id="x-ss02" autocomplete="off"> Print it with <code>ss02</code></label></div>
+          <div class="film film-live"><div class="frames"></div><p class="rm final" id="final"></p><p class="edge"></p></div>
+        </li>
+      </ol>
+
+      <div class="transport" role="group" aria-label="Step through the passes">
+        <button type="button" id="back">Back</button>
+        <button type="button" id="play">Play</button>
+        <button type="button" id="next">Next</button>
+        <input type="range" id="scrub" min="0" max="3" value="3" step="1" aria-label="Pass">
+        <p id="pass" role="status"></p>
+      </div>
+
+      <div class="under">
+        <figure class="source">
+          <figcaption>The rule that just ran, from build.py</figcaption>
+          <pre class="rm" id="fea" tabindex="0" role="region" aria-label="OpenType feature code"></pre>
+          <p id="fea-note" hidden>The ' marks the glyph being changed. Everything else on the line is what has to be around it.</p>
+        </figure>
+        <figure class="drawing">
+          <figcaption>Why the bars have no seams</figcaption>
+          <svg viewBox="-70 -40 1340 350" role="img" aria-label="Two neighboring bar glyphs. Each slot is 600 units wide, but the bar is drawn from minus 30 to 630, so neighbors overlap by 60 units.">
+            <defs><pattern id="lap" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v14" stroke="#c8102e" stroke-width="9"/></pattern></defs>
+            <path d="M-30 60h660v150H-30z" fill="#0d0d0d" fill-opacity=".86"/>
+            <path d="M570 74h660v150H570z" fill="#0d0d0d" fill-opacity=".86"/>
+            <path d="M570 74h60v136h-60z" fill="#fff"/><path d="M570 74h60v136h-60z" fill="url(#lap)"/>
+            <path d="M0 26v218M600 26v218M1200 26v218" stroke="#0d0d0d" stroke-width="2.500" stroke-dasharray="7 6" fill="none"/>
+            <path d="M4 36h592M604 36h592M4 36l14-7v14zM596 36l-14-7v14zM604 36l14-7v14zM1196 36l-14-7v14z" stroke="#0d0d0d" stroke-width="2.500" fill="#0d0d0d"/>
+            <g class="dims"><text x="300" y="18">600 units</text><text x="900" y="18">600 units</text><text x="-30" y="276">-30</text><text x="600" y="276">60 overlap</text><text x="1230" y="276">630</text></g>
+          </svg>
+          <p>Every slot is 600 units wide, but the bar is drawn from -30 to 630, so neighbors overlap and no seam shows at any size. The hatch repeats every 300 units, so it tiles at any length. The colors are four palettes in the font's COLR and CPAL tables.</p>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ Coverage -->
+<section class="wrap coverage" id="coverage" aria-labelledby="coverage-h">
+  <div class="intro">
+    <h2 id="coverage-h">What it covers</h2>
+    <p>Eight kinds of secret, filed under the exemption codes US agencies write in the margin when they black out a page. Pick a mode and every line follows it. <span class="if-hover">Move the loupe over a bar to see what it's sitting on.</span></p>
   </div>
 
   <fieldset class="modes">
-    <legend class="sr">Mode for "What the room sees"</legend>
-    <label><input type="radio" name="mode" id="m-smart" autocomplete="off" checked><span>Smart Default <small>"calt" 1</small></span></label>
-    <label><input type="radio" name="mode" id="m-total" autocomplete="off"><span>Total Blackout <small>"calt" 1, "ss01" 1</small></span></label>
-    <label><input type="radio" name="mode" id="m-tape" autocomplete="off"><span>Security Tape <small>"calt" 1, "ss02" 1</small></span></label>
-    <label><input type="radio" name="mode" id="m-raw" autocomplete="off"><span>Raw Off <small>"calt" 0</small></span></label>
+    <legend class="sr">Redaction mode for this table</legend>
+    <label><input type="radio" name="mode" id="m-calt" autocomplete="off" checked><span>Default <code>calt</code></span></label>
+    <label><input type="radio" name="mode" id="m-ss01" autocomplete="off"><span>Total Blackout <code>ss01</code></span></label>
+    <label><input type="radio" name="mode" id="m-ss02" autocomplete="off"><span>Security Tape <code>ss02</code></span></label>
+    <label><input type="radio" name="mode" id="m-raw" autocomplete="off"><span>Raw Off <code>calt=0</code></span></label>
   </fieldset>
 
-  <table class="matrix">
-    <thead><tr><th scope="col">Exemption</th><th scope="col">Secret</th><th scope="col">What you typed</th><th scope="col">What the room sees</th></tr></thead>
-    <tbody>
-      <tr>
-        <td class="code"><b>(b)(4)</b> <span>trade secrets</span></td>
-        <th scope="row">API keys and JWTs<p class="note-smart">The prefix stays, so you can still tell whose key it is.</p><p class="note-total">The prefix goes too.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">sk-proj-&#97;bc123XYZ987654321</code><code class="rm">ghp_&#57;a8b7c6d5e4f3a2b1c0d</code><code class="rm">AKIA&#73;OSFODNN7EXAMPLE</code><code class="rm">eyJ&#104;bGciOiJIUzI1NiJ9.eyJ&#122;dWIi.c2ln</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">sk-proj-&#97;bc123XYZ987654321</code><code class="rm">ghp_&#57;a8b7c6d5e4f3a2b1c0d</code><code class="rm">AKIA&#73;OSFODNN7EXAMPLE</code><code class="rm">eyJ&#104;bGciOiJIUzI1NiJ9.eyJ&#122;dWIi.c2ln</code></div></td>
-      </tr>
-      <tr>
-        <td class="code"><b>(b)(2)</b> <span>internal practices</span></td>
-        <th scope="row">.env, JSON, YAML and HTTP headers<p>The key name stays. The whole value goes.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">DB_PASSWORD=supersecret123</code><code class="rm">{"apiKey": "my_raw_key_999"}</code><code class="rm">client_secret: 8f3kq9x2</code><code class="rm">X-API-Key: raw_internal_9988</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">DB_PASSWORD=supersecret123</code><code class="rm">{"apiKey": "my_raw_key_999"}</code><code class="rm">client_secret: 8f3kq9x2</code><code class="rm">X-API-Key: raw_internal_9988</code></div></td>
-      </tr>
-      <tr>
-        <td class="code"><b>(b)(4)</b> <span>financial information</span></td>
-        <th scope="row">Ethereum and hex private keys<p class="note-smart">0x and four digits stay.</p><p class="note-total">0x and its four digits go too.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">0xac0974bec39a17e36ba4a6b4d238ff94</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">0xac0974bec39a17e36ba4a6b4d238ff94</code></div></td>
-      </tr>
-      <tr>
-        <td class="code"><b>(b)(2)</b> <span>internal practices</span></td>
-        <th scope="row">Database URIs<p class="note-smart">The scheme stays. User, password and host go.</p><p class="note-total">The scheme goes too.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">postgres://admin:S3cr3t@db.prod:5432</code><code class="rm">mongodb+srv://ops:pw@c0.acme.net</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">postgres://admin:S3cr3t@db.prod:5432</code><code class="rm">mongodb+srv://ops:pw@c0.acme.net</code></div></td>
-      </tr>
-      <tr>
-        <td class="code"><b>(b)(4)</b> <span>financial information</span></td>
-        <th scope="row">Credit cards<p class="note-smart">The last four stay, or five on an Amex.</p><p class="note-total">Nothing stays.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">4532-1190-8821-4242</code><code class="rm">4532 1190 8821 4242</code><code class="rm">3782-822463-10005</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">4532-1190-8821-4242</code><code class="rm">4532 1190 8821 4242</code><code class="rm">3782-822463-10005</code></div></td>
-      </tr>
-      <tr>
-        <td class="code"><b>(b)(6)</b> <span>personal privacy</span></td>
-        <th scope="row">US Social Security numbers<p class="note-smart">The last four stay.</p><p class="note-total">Nothing stays.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">123-45-6789</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">123-45-6789</code></div></td>
-      </tr>
-      <tr>
-        <td class="code"><b>(b)(6)</b> <span>personal privacy</span></td>
-        <th scope="row">Email addresses<p>Nothing stays.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">founder@startup.io</code><code class="rm">alice.chen+ops@acme-corp.co.uk</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">founder@startup.io</code><code class="rm">alice.chen+ops@acme-corp.co.uk</code></div></td>
-      </tr>
-      <tr>
-        <td class="code"><b>(b)(7)(E)</b> <span>investigative techniques</span></td>
-        <th scope="row">IPv4 addresses<p>The address goes. A port stays.</p></th>
-        <td class="raw" data-label="What you typed"><div><code class="rm">192.168.1.42</code><code class="rm">10.0.0.5:8080</code></div></td>
-        <td class="seen" data-label="What the room sees"><div><code class="rm">192.168.1.42</code><code class="rm">10.0.0.5:8080</code></div></td>
-      </tr>
-    </tbody>
-  </table>
-
-  <div class="safe">
-    <div class="safe-head">
-      <h3>Safe controls</h3>
-      <p>Released in full. The test suite runs 25 lines of look-alikes with zero false positives. These ten follow the mode above too. Try every one.</p>
+  <div class="desk">
+    <div class="page page-index" id="index">
+      <p class="docline" aria-hidden="true">Approved For Release 2026/12/23 : RM-001</p>
+      <table class="matrix">
+        <thead><tr><th scope="col">Exemption</th><th scope="col">Secret</th><th scope="col">On screen</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="code"><b>(b)(4)</b> trade secrets</td>
+            <th scope="row">API keys and JWTs <small><span class="n-smart">keeps the prefix</span><span class="n-total">keeps nothing</span></small></th>
+            <td class="shown"><code class="rm">sk&#45;proj-abc123XYZ987654321</code><code class="rm">gh&#112;&#95;9a8b7c6d5e4f3a2b1c0d</code><code class="rm">AK&#73;A&#73;OSFODNN7EXAMPLE</code><code class="rm">eyJ&#104;bGciOiJIUzI1NiJ9.eyJ&#122;dWIi.c2ln</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(2)</b> internal practices</td>
+            <th scope="row">.env, JSON, YAML and HTTP headers <small>keeps the key's name</small></th>
+            <td class="shown"><code class="rm">DB_PASSWORD=supersecret123</code><code class="rm">{"apiKey": "my_raw_key_999"}</code><code class="rm">X-API-Key: raw_internal_9988</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(4)</b> financial information</td>
+            <th scope="row">Hex private keys <small><span class="n-smart">keeps 0x and four digits</span><span class="n-total">keeps nothing</span></small></th>
+            <td class="shown"><code class="rm">0xac0974bec39a17e36ba4a6b4d238ff94</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(2)</b> internal practices</td>
+            <th scope="row">Database URIs <small><span class="n-smart">keeps the scheme</span><span class="n-total">keeps nothing</span></small></th>
+            <td class="shown"><code class="rm">postgres:&#47;&#47;admin:S3cr3t@db.prod:5432</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(4)</b> financial information</td>
+            <th scope="row">Credit cards <small><span class="n-smart">keeps the last four, five on Amex</span><span class="n-total">keeps nothing</span></small></th>
+            <td class="shown"><code class="rm">4532-1190-8821-4242</code><code class="rm">3782-822463-10005</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(6)</b> personal privacy</td>
+            <th scope="row">US Social Security numbers <small><span class="n-smart">keeps the last four</span><span class="n-total">keeps nothing</span></small></th>
+            <td class="shown"><code class="rm">123-45-6789</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(6)</b> personal privacy</td>
+            <th scope="row">Email addresses <small>keeps nothing</small></th>
+            <td class="shown"><code class="rm">founder@startup.io</code><code class="rm">alice.chen+ops@acme-corp.co.uk</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(7)(E)</b> techniques</td>
+            <th scope="row">IPv4 addresses <small>keeps the port</small></th>
+            <td class="shown"><code class="rm">192.168.1.42</code><code class="rm">10.0.0.5:8080</code></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <dl>
-      <div><dt class="rm">0xff</dt><dd>Hex needs 16 digits to count as a key</dd></div>
-      <div><dt class="rm">0xdeadbeef</dt><dd>Still only eight digits</dd></div>
-      <div><dt class="rm">v1.2.3</dt><dd>An IP address has four parts</dd></div>
-      <div><dt class="rm">task-runner</dt><dd>Has <b>sk-</b> in it, but mid-word</dd></div>
-      <div><dt class="rm">sorted(items, key=len)</dt><dd>Lowercase <b>key</b> is ordinary code</dd></div>
-      <div><dt class="rm">@types/node</dt><dd>No username, no domain, no email</dd></div>
-      <div><dt class="rm">AUTH=false</dt><dd>Booleans aren't secrets</dd></div>
-      <div><dt class="rm">const x = 42;</dt><dd>Nothing here names a secret</dd></div>
-      <div><dt class="rm">version = 1.2</dt><dd>Two parts, and not an address</dd></div>
-      <div><dt class="rm">seed = 42</dt><dd>A random seed isn't a seed phrase</dd></div>
-    </dl>
+
+    <div class="page page-free">
+      <p class="docline" aria-hidden="true">Approved For Release 2026/12/23 : RM-001</p>
+      <svg class="stamp" viewBox="0 0 330 116" role="img" aria-label="Stamp: released in full"><g filter="url(#ink)"><rect x="7" y="7" width="316" height="102" rx="7"/><text x="165" y="77" textLength="280" lengthAdjust="spacingAndGlyphs" font-size="58">RELEASED IN FULL</text></g></svg>
+      <p>Look-alikes the font leaves alone. The test suite runs 25 lines like these with every feature on, and none of them misfire.</p>
+      <dl>
+        <div><dt class="rm">const x = 42;</dt><dd>nothing is named here</dd></div>
+        <div><dt class="rm">0xff</dt><dd>a key needs 16 digits</dd></div>
+        <div><dt class="rm">0xdeadbeef</dt><dd>still only eight</dd></div>
+        <div><dt class="rm">v1.2.3</dt><dd>addresses have four parts</dd></div>
+        <div><dt class="rm">version = 1.2</dt><dd>two parts</dd></div>
+        <div><dt class="rm">task-runner</dt><dd>its sk- is mid-word</dd></div>
+        <div><dt class="rm">sorted(items, key=len)</dt><dd>lowercase, so it's code</dd></div>
+        <div><dt class="rm">@types/node</dt><dd>no username, no email</dd></div>
+        <div><dt class="rm">AUTH=false</dt><dd>booleans aren't secrets</dd></div>
+        <div><dt class="rm">seed = 42</dt><dd>not a seed phrase</dd></div>
+      </dl>
+    </div>
   </div>
 </section>
 
-<section class="wrap" id="machine" aria-labelledby="machine-h">
-  <div class="lede">
-    <h2 id="machine-h">How a font does this</h2>
-    <p>OpenType fonts can swap one glyph for another based on its neighbors. That's how fi becomes a ligature. Chain enough swaps together and you have a state machine. Read down any column to follow one character through all four stages.</p>
-  </div>
-
-  <ol class="stages">
-    <li>
-      <div class="say">
-        <h3>Spot the prefix</h3>
-        <p>A rule looks for <b>sk-</b> with no letter before it and at least six key characters after it. If both hold, the first character of the secret turns into an invisible marker glyph.</p>
-        <code class="rm fea">sub s k hyphen @TOK_CHAR' lookup to_tok …;</code>
-      </div>
-      <div class="cells" aria-hidden="true"><span>s</span><span>k</span><span>-</span><span class="tok">tok</span><span>x</span><span>K</span><span>2</span><span>m</span><span>P</span><span>q</span><span>8</span><span>.</span></div>
-    </li>
-    <li>
-      <div class="say">
-        <h3>Knock over the dominoes</h3>
-        <p>HarfBuzz shapes left to right and can see what it just changed. One rule, "a key character after a marker becomes a marker", runs through a 500-character JWT in a single pass. The period survives because nothing follows it.</p>
-        <code class="rm fea">sub state.tok @TOK_BODY' by state.tok;</code>
-      </div>
-      <div>
-        <div class="cells" aria-hidden="true"><span>s</span><span>k</span><span>-</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span>.</span></div>
-        <div class="email">
-          <p>Emails start in the middle. From the @, the domain falls in one forward pass. The username has to be taken backward, one character per pass, so the font carries 24 of those passes. The small numbers count them.</p>
-          <div class="cells cells-email" aria-hidden="true"><span class="tok">f<sub>7</sub></span><span class="tok">o<sub>6</sub></span><span class="tok">u<sub>5</sub></span><span class="tok">n<sub>4</sub></span><span class="tok">d<sub>3</sub></span><span class="tok">e<sub>2</sub></span><span class="tok">r<sub>1</sub></span><span class="seed">@<sub>0</sub></span><span class="tok">s<sub>1</sub></span><span class="tok">t<sub>1</sub></span><span class="tok">a<sub>1</sub></span><span class="tok">r<sub>1</sub></span><span class="tok">t<sub>1</sub></span><span class="tok">u<sub>1</sub></span><span class="tok">p<sub>1</sub></span><span class="tok">.<sub>1</sub></span><span class="tok">i<sub>1</sub></span><span class="tok">o<sub>1</sub></span></div>
-        </div>
-      </div>
-    </li>
-    <li>
-      <div class="say">
-        <h3>Keep the formats apart</h3>
-        <p>Eight marker glyphs keep each kind of secret separate, so a rule for card numbers can never run on into an email. Total Blackout (ss01) steps in here, while the markers still say which prefix they belong to.</p>
-        <code class="rm fea">sub s' lookup to_bar … hyphen' lookup to_bar state.tok;</code>
-      </div>
-      <div>
-        <div class="cells" aria-hidden="true"><span class="blk"></span><span class="blk"></span><span class="blk"></span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span class="tok">tok</span><span>.</span></div>
-        <p class="aside">Shown with ss01 on. Without it, <b>sk-</b> passes through untouched.</p>
-        <ul class="states" aria-label="The eight marker glyphs">
-          <li>tok</li><li>env</li><li>hex</li><li>cc</li><li>email_at</li><li>email_l</li><li>email_r</li><li>ip</li>
-        </ul>
-      </div>
-    </li>
-    <li>
-      <div class="say">
-        <h3>Ink the bars</h3>
-        <p>Every marker collapses into one glyph, <b>bar.solid</b>, drawn from −30 to 630 in a slot 600 units wide. Neighbors overlap by 60 units, so a run of them reads as one bar. COLR and CPAL tables color it from four palettes. Security Tape (ss02) swaps in a 45° hatch that tiles across any length.</p>
-        <code class="rm fea">sub @ALL_STATES by bar.solid;</code>
-      </div>
-      <div>
-        <p class="rm final">sk-9xK2mPq8.</p>
-        <p class="rm final tape">sk-9xK2mPq8.</p>
-        <ul class="inks" aria-label="The four palettes">
-          <li class="rm ink-0">sk-9xK2mPq8</li>
-          <li class="rm ink-1">sk-9xK2mPq8</li>
-          <li class="rm ink-2">sk-9xK2mPq8</li>
-          <li class="rm ink-3">sk-9xK2mPq8</li>
-        </ul>
-      </div>
-    </li>
-  </ol>
-</section>
-
-<section class="wrap" id="threat" aria-labelledby="threat-h">
-  <div class="lede">
-    <h2 id="threat-h">Threat model and limits</h2>
-    <p>Redact Mono changes what a secret looks like and nothing else. It prevents accidents on screen. It isn't encryption, and a leaked key still needs rotating.</p>
-  </div>
-
-  <div class="ledger">
-    <div class="side side-yes">
-      <div class="side-head"><h3>Protects against</h3><p>The visual layer. Anything that only sees pixels.</p></div>
+<!-- ================================================================ Limits -->
+<section class="limits" id="limits" aria-labelledby="limits-h">
+  <div class="half half-yes">
+    <div class="half-in">
+      <h2 id="limits-h">It only hides things from eyes.</h2>
+      <p class="line"><code class="rm">DB_PASSWORD=hunter2-prod</code></p>
+      <h3>Protects against</h3>
+      <p class="layer">The visual layer: anyone, or anything, that only gets pixels.</p>
       <ul>
-        <li><b>Screen shares</b> Zoom, Meet, Discord.</li>
-        <li><b>Livestreams</b> OBS, Twitch.</li>
-        <li><b>Recorded demos</b> Looms, tutorials, conference talks.</li>
-        <li><b>Screenshots and video</b> PNG, JPEG and MP4 hold only the bars.</li>
-        <li><b>Shoulder surfing</b> Trains, cafes, open offices.</li>
-        <li><b>Web log viewers</b> Covered with CSS alone, no script on the page.</li>
+        <li><b>Screen shares</b> Zoom, Meet, Discord</li>
+        <li><b>Livestreams</b> OBS, Twitch</li>
+        <li><b>Recordings</b> Looms, tutorials, conference demos</li>
+        <li><b>Screenshots</b> PNG, JPEG and MP4 keep only the bars</li>
+        <li><b>Shoulder surfing</b> trains, cafes, open offices</li>
       </ul>
-      <p class="side-foot"><b>Try a fake key first.</b> Every app shapes text its own way. Check that yours goes black before you share anything real.</p>
+      <svg class="stamp stamp-eyes" viewBox="0 0 470 190" role="img" aria-label="Stamp: eyes only"><g filter="url(#ink)"><rect x="8" y="8" width="454" height="174" rx="9"/><rect x="21" y="21" width="428" height="148" rx="4" stroke-width="3.500"/><text x="235" y="132" textLength="384" lengthAdjust="spacingAndGlyphs" font-size="104">EYES ONLY</text></g></svg>
     </div>
-    <div class="side side-no">
-      <div class="side-head"><h3>Does not protect against</h3><p>The data layer. Anything that reads characters.</p></div>
+  </div>
+  <div class="half half-no">
+    <div class="half-in">
+      <p class="big">Everything that reads text still reads all of it.</p>
+      <p class="line"><code class="rm raw">DB_PASSWORD=hunter2-prod</code></p>
+      <h3>Does not protect against</h3>
+      <p class="layer">The data layer: anything that gets characters.</p>
       <ul>
-        <li><b>Copy and paste</b> The clipboard gets the real secret.</li>
-        <li><b>DevTools, the DOM and View Source</b> The text is all there.</li>
-        <li><b>PDF and selectable text exports</b> The bars are drawn over live text.</li>
-        <li><b>Screen readers and accessibility tools</b> They read the secret aloud.</li>
-        <li><b>Line wraps inside a secret</b> Chrome, WebKit and VS Code can show everything after the break.</li>
-        <li><b>Formats it doesn't know</b> A random string with no known prefix or key name gets through.</li>
-        <li><b>Long email usernames</b> Past 24 characters, the first few letters show.</li>
-        <li><b>A font that didn't load</b> The fallback font hides nothing.</li>
+        <li><b>Copy and paste</b> The clipboard gets the real secret</li>
+        <li><b>DevTools, the DOM, View Source</b> It's all there</li>
+        <li><b>Vector PDFs</b> The bars sit on top of live, selectable text</li>
+        <li><b>Screen readers</b> They read the secret aloud</li>
+        <li><b>Line wraps inside a secret</b> The rest of it can show on the next line. Use <code>white-space: pre</code></li>
+        <li><b>Syntax highlighting in Safari</b> A tag between the key and its value breaks the match</li>
+        <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through</li>
+        <li><b>Long email usernames</b> Past 24 characters, the first letters show</li>
+        <li><b>A font that failed to load</b> The fallback hides nothing</li>
       </ul>
+      <p class="rotate">If a key was ever on screen uncovered, rotate it.</p>
     </div>
   </div>
 </section>
 
-<section class="wrap" id="get" aria-labelledby="get-h">
-  <div class="lede">
-    <h2 id="get-h">Get the font</h2>
-    <p>Free for personal and commercial work under the <a href="OFL.txt">SIL Open Font License 1.1</a>.</p>
+<!-- ================================================================ Extension -->
+<section class="alloy" id="extension" aria-labelledby="ext-h">
+  <div class="wrap ext">
+    <div class="ext-main">
+      <h2 id="ext-h">One shortcut, every tab.</h2>
+      <button type="button" class="caps" id="caps" aria-label="Alt Shift R: toggle redaction on this page">
+        <span class="kc" data-key="Alt"><b>Alt</b></span>
+        <span class="kc kc-wide" data-key="Shift"><b>Shift</b></span>
+        <span class="kc kc-hot" data-key="R"><b>R</b></span>
+      </button>
+      <p class="ext-try">Press them now. They work on this page too.</p>
+      <div class="also">
+        <p>For everything that isn't a browser, take the font itself.</p>
+        <p class="actions">
+          <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>129 KB</small></a>
+          <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>44 KB</small></a>
+        </p>
+      </div>
+    </div>
+    <div class="ext-side">
+      <p class="lead"><strong>Redact Mono Everywhere</strong> is a Chrome extension that sets any page in Redact Mono: Slack, GitHub, Stripe, AWS, iframes and shadow DOM included. Hit the shortcut before you share.</p>
+      <p class="actions">
+        <a class="btn btn-ink" href="https://github.com/edeyow/redact-mono-extension">Get the extension</a>
+        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>72 KB</small></a>
+      </p>
+      <ol class="how-to">
+        <li>Unzip it, then open <code>chrome://extensions</code>.</li>
+        <li>Turn on Developer mode.</li>
+        <li>Choose Load unpacked and pick the folder.</li>
+      </ol>
+      <p class="fine">It makes no network requests and asks for two permissions, <code>storage</code> and <code>activeTab</code>. You can pause it per site. Needs Chrome 119 or later; Brave, Arc and Edge work too.</p>
+    </div>
+    <figure class="popup">
+      <img src="extension-popup.webp" width="320" height="460" loading="lazy" alt="The extension's popup: a Redact Everywhere switch, a per-site switch, five bar colors, page scope, Total Blackout and Classified Tape.">
+    </figure>
+  </div>
+</section>
+
+<!-- ================================================================ Install -->
+<section class="wrap install" id="install" aria-labelledby="install-h">
+  <div class="intro">
+    <h2 id="install-h">Install the font</h2>
+    <p>Free for personal and commercial work. Try it with a fake key first: every app shapes text its own way, so check that yours goes black before you share anything real.</p>
   </div>
 
-  <div class="downloads">
-    <a href="RedactMono-Regular.woff2" download><strong>Download WOFF2</strong><span>For websites, 44 KB</span></a>
-    <a href="RedactMono-Regular.ttf" download><strong>Download TTF</strong><span>For editors, terminals and desktop apps, 129 KB</span></a>
+  <div class="release">
+    <a class="dl" href="RedactMono-Regular.ttf" download><strong>Download .ttf</strong><span>For editors, terminals and desktop apps, 129 KB</span></a>
+    <a class="dl" href="RedactMono-Regular.woff2" download><strong>Download .woff2</strong><span>For websites, 44 KB</span></a>
+    <svg class="stamp stamp-declass" viewBox="0 0 460 210" role="img" aria-label="Stamp: declassified. Authority: SIL Open Font License 1.1. By: edeyow. Date: 23 December 2026.">
+      <g filter="url(#ink)"><rect x="8" y="8" width="444" height="194" rx="8"/><text x="230" y="88" textLength="400" lengthAdjust="spacingAndGlyphs" font-size="78">DECLASSIFIED</text><path d="M30 106h400" stroke-width="4"/></g>
+      <g class="small" filter="url(#ink-fine)"><text x="32" y="142">Authority: SIL Open Font License 1.1</text><text x="32" y="181">By: edeyow</text><text class="end" x="428" y="181">Date: 23 DEC 2026</text></g>
+    </svg>
   </div>
 
   <div class="guide">
-    <div class="tabs tabs-4" id="guide-tabs" role="tablist" aria-label="Setup guides" hidden>
-      <button type="button" role="tab" id="t-web" aria-controls="g-web">Web and CSS</button>
-      <button type="button" role="tab" id="t-code" aria-controls="g-code">VS Code and Cursor</button>
-      <button type="button" role="tab" id="t-term" aria-controls="g-term">Terminals</button>
-      <button type="button" role="tab" id="t-apps" aria-controls="g-apps">Obsidian, Notion, Stylus</button>
+    <div class="guide-tabs" id="guide-tabs" role="tablist" aria-label="Setup guides" hidden>
+      <button type="button" role="tab" id="g-web" aria-controls="p-web">Web / CSS</button>
+      <button type="button" role="tab" id="g-code" aria-controls="p-code">VS Code and Cursor</button>
+      <button type="button" role="tab" id="g-term" aria-controls="p-term">Terminals</button>
+      <button type="button" role="tab" id="g-apps" aria-controls="p-apps">Obsidian, Notion, Stylus</button>
     </div>
-    <div class="folder">
 
-      <div class="panel" id="g-web">
-        <div class="how">
-          <h3>On a web page</h3>
-          <ol>
-            <li>Put the WOFF2 file next to your stylesheet.</li>
-            <li>Paste the CSS and add the <b>redacted</b> class to anything that might show a secret.</li>
-            <li>Pick the palette that suits the background.</li>
-          </ol>
-          <p>Add <b>ss01</b> to hide prefixes and last digits as well. Add <b>ss02</b> for hatched tape. They work together.</p>
-          <ul class="inks inks-named" aria-label="The four palettes">
-            <li class="ink-0">Ink <span class="rm">sk-9xK2mPq8</span></li>
-            <li class="ink-1">Chalk <span class="rm">sk-9xK2mPq8</span></li>
-            <li class="ink-2">Red <span class="rm">sk-9xK2mPq8</span></li>
-            <li class="ink-3">Amber <span class="rm">sk-9xK2mPq8</span></li>
-          </ul>
-        </div>
-        <div class="snips">
-          <div class="snip">
-            <div class="snip-head"><span>styles.css</span><button type="button" class="btn-text" data-copy="s-css">Copy CSS</button></div>
-<pre class="rm" id="s-css" tabindex="0" role="region" aria-label="CSS for web pages">@font-face {
+    <div class="panel" id="p-web">
+      <div class="how">
+        <h3>On a web page</h3>
+        <ol>
+          <li>Put the .woff2 next to your stylesheet.</li>
+          <li>Add the <b>redacted</b> class to anything that might show a secret.</li>
+          <li>Pick the palette that suits the background.</li>
+        </ol>
+        <p>Add <b>ss01</b> to hide prefixes and last digits, <b>ss02</b> for hatched tape. They combine.</p>
+        <ul class="inks" aria-label="The four palettes">
+          <li class="ink-0">0 CIA Ink <span class="rm">sk-9xK2mPq8</span></li>
+          <li class="ink-1">1 Terminal Chalk <span class="rm">sk-9xK2mPq8</span></li>
+          <li class="ink-2">2 Classified Red <span class="rm">sk-9xK2mPq8</span></li>
+          <li class="ink-3">3 Stealth Amber <span class="rm">sk-9xK2mPq8</span></li>
+        </ul>
+      </div>
+      <div class="snips">
+        <div class="snip">
+          <div class="snip-head"><span>styles.css</span><button type="button" data-copy="c-css">Copy CSS</button></div>
+<pre class="rm" id="c-css" tabindex="0" role="region" aria-label="CSS for web pages">@font-face {
   font-family: "Redact Mono";
-  src: url("RedactMono-Regular.woff2") format("woff2");
-  font-display: block; /* hide text while the font loads */
+  src: url("RedactMono-Regular.woff2") format("woff2"),
+       url("RedactMono-Regular.ttf") format("truetype");
+  font-display: block; /* never flash the secrets in a fallback font */
 }
 
-/* Bar colors. Pick one for font-palette below. */
-@font-palette-values --redact-ink {
-  font-family: "Redact Mono";
-  base-palette: 0; /* CIA Ink, for light pages */
-}
+/* 0 CIA Ink, 1 Terminal Chalk, 2 Classified Red, 3 Stealth Amber */
 @font-palette-values --redact-chalk {
   font-family: "Redact Mono";
-  base-palette: 1; /* Terminal Chalk, for dark pages */
-}
-@font-palette-values --redact-red {
-  font-family: "Redact Mono";
-  base-palette: 2; /* Classified Red, for either */
-}
-@font-palette-values --redact-amber {
-  font-family: "Redact Mono";
-  base-palette: 3; /* Stealth Amber, for dark pages */
+  base-palette: 1;
 }
 
 .redacted {
   font-family: "Redact Mono", monospace;
   font-variant-ligatures: contextual;
   font-feature-settings: "calt" 1; /* add "ss01" 1, "ss02" 1 */
-  font-palette: --redact-ink;
-  white-space: pre; /* a wrapped secret can show its tail */
+  font-palette: --redact-chalk;    /* leave out for black bars */
+  white-space: pre;                /* a wrapped secret can show its tail */
 }</pre>
-          </div>
         </div>
       </div>
+    </div>
 
-      <div class="panel" id="g-code">
-        <div class="how">
-          <h3>In VS Code or Cursor</h3>
-          <ol>
-            <li>Install the TTF, then restart the editor.</li>
-            <li>Create a profile called <b>Screen-Share / Stream</b>. In VS Code, run "Profiles: New Profile" from the command palette.</li>
-            <li>With that profile active, paste these into its settings.json.</li>
-            <li>Switch to the profile before you share. Switch back to read your own keys.</li>
-          </ol>
-          <p>Editors use the black bars. On a dark theme they look like gaps in the line.</p>
-        </div>
-        <div class="snips">
-          <div class="snip">
-            <div class="snip-head"><span>settings.json</span><button type="button" class="btn-text" data-copy="s-code">Copy settings</button></div>
-<pre class="rm" id="s-code" tabindex="0" role="region" aria-label="VS Code and Cursor settings">{
-  "editor.fontFamily": "'Redact Mono', monospace",
+    <div class="panel" id="p-code">
+      <div class="how">
+        <h3>In VS Code or Cursor</h3>
+        <ol>
+          <li>Install the .ttf and restart the editor.</li>
+          <li>Make a profile called <b>Screen share</b>: run "Profiles: New Profile" from the command palette.</li>
+          <li>Paste these into that profile's settings.json.</li>
+          <li>Switch to it before you share. Switch back to read your own keys.</li>
+        </ol>
+        <p>Editors draw the black bars, palette 0. On a dark theme they look like gaps in the line.</p>
+      </div>
+      <div class="snips">
+        <div class="snip">
+          <div class="snip-head"><span>settings.json</span><button type="button" data-copy="c-code">Copy settings</button></div>
+<pre class="rm" id="c-code" tabindex="0" role="region" aria-label="VS Code and Cursor settings">{
+  "editor.fontFamily": "'Redact Mono', 'Geist Mono', monospace",
   "editor.fontLigatures": "'calt' 1",
   "editor.wordWrap": "off",
 
   "terminal.integrated.fontFamily": "'Redact Mono', monospace",
   "terminal.integrated.fontLigatures.enabled": true
 }</pre>
-          </div>
-          <p>For hatched tape, set the ligatures line to <b>"'calt' 1, 'ss02' 1"</b>. The built-in terminal has its own ligature setting, off by default, so keep that last line. We haven't tested bars in that terminal, so check it with a fake key.</p>
         </div>
+        <p>For hatched tape, use <code>"'calt' 1, 'ss02' 1"</code>. The integrated terminal has its own ligature setting, off by default. We haven't tested bars in that terminal, so check it with a fake key.</p>
       </div>
+    </div>
 
-      <div class="panel panel-term" id="g-term">
-        <div class="how">
-          <h3>In your terminal</h3>
-          <p>Install the TTF first. Terminals break long lines at the window edge, so keep the window wide and print a fake key before you print a real one.</p>
-        </div>
-        <div class="snips snips-2">
-          <div class="snip">
-            <div class="snip-head"><span>Ghostty, config</span><button type="button" class="btn-text" data-copy="s-ghost">Copy config</button></div>
-<pre class="rm" id="s-ghost" tabindex="0" role="region" aria-label="Ghostty config">font-family = "Redact Mono"
+    <div class="panel" id="p-term">
+      <div class="how">
+        <h3>In your terminal</h3>
+        <p>Install the .ttf first. Terminals break long lines at the window edge, so keep the window wide.</p>
+        <h4>iTerm2</h4>
+        <ol>
+          <li>Open Settings, Profiles, Text.</li>
+          <li>Set the font to Redact Mono.</li>
+          <li>Turn on ligatures.</li>
+        </ol>
+      </div>
+      <div class="snips snips-3">
+        <div class="snip">
+          <div class="snip-head"><span>Ghostty: config</span><button type="button" data-copy="c-ghost">Copy config</button></div>
+<pre class="rm" id="c-ghost" tabindex="0" role="region" aria-label="Ghostty config">font-family = "Redact Mono"
 font-feature = +calt
 # keep bars whole under the cursor (1.2+)
 font-shaping-break = no-cursor</pre>
-          </div>
-          <div class="snip">
-            <div class="snip-head"><span>WezTerm, .wezterm.lua</span><button type="button" class="btn-text" data-copy="s-wez">Copy config</button></div>
-<pre class="rm" id="s-wez" tabindex="0" role="region" aria-label="WezTerm config">local wezterm = require 'wezterm'
+        </div>
+        <div class="snip">
+          <div class="snip-head"><span>WezTerm: .wezterm.lua</span><button type="button" data-copy="c-wez">Copy config</button></div>
+<pre class="rm" id="c-wez" tabindex="0" role="region" aria-label="WezTerm config">local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
 
 config.font = wezterm.font 'Redact Mono'
 config.harfbuzz_features = { 'calt=1' }
 
 return config</pre>
-          </div>
-          <div class="snip">
-            <div class="snip-head"><span>Windows Terminal, settings.json</span><button type="button" class="btn-text" data-copy="s-wt">Copy settings</button></div>
-<pre class="rm" id="s-wt" tabindex="0" role="region" aria-label="Windows Terminal settings">{
+        </div>
+        <div class="snip">
+          <div class="snip-head"><span>Windows Terminal: settings.json</span><button type="button" data-copy="c-wt">Copy settings</button></div>
+<pre class="rm" id="c-wt" tabindex="0" role="region" aria-label="Windows Terminal settings">{
   "profiles": {
     "defaults": {
       "font": {
@@ -476,40 +674,31 @@ return config</pre>
     }
   }
 }</pre>
-          </div>
-          <div class="snip">
-            <div class="snip-head"><span>iTerm2</span></div>
-            <ol class="sheet-steps">
-              <li>Open Settings, then Profiles, then Text.</li>
-              <li>Set the font to Redact Mono.</li>
-              <li>Turn on ligatures for that font.</li>
-            </ol>
-          </div>
         </div>
       </div>
+    </div>
 
-      <div class="panel" id="g-apps">
-        <div class="how">
-          <h3>In notes and cloud consoles</h3>
-          <p>Install the TTF first. Both snippets use the installed copy.</p>
-          <h4>Obsidian</h4>
-          <ol>
-            <li>Open Settings, Appearance, CSS snippets and choose the folder button.</li>
-            <li>Save the first snippet there as redact-mono.css.</li>
-            <li>Reload snippets and turn it on.</li>
-          </ol>
-          <h4>Notion and web consoles</h4>
-          <ol>
-            <li>Install the Stylus browser extension.</li>
-            <li>Tick UserCSS, make a new style and paste the second snippet.</li>
-            <li>Edit the domain list to match the sites you share.</li>
-          </ol>
-          <p>Stylus reaches Notion in the browser, not the desktop app.</p>
-        </div>
-        <div class="snips">
-          <div class="snip">
-            <div class="snip-head"><span>.obsidian/snippets/redact-mono.css</span><button type="button" class="btn-text" data-copy="s-obs">Copy snippet</button></div>
-<pre class="rm" id="s-obs" tabindex="0" role="region" aria-label="Obsidian snippet">.markdown-rendered code, .markdown-rendered code span,
+    <div class="panel" id="p-apps">
+      <div class="how">
+        <h3>In notes and web apps</h3>
+        <p>Install the .ttf first. Both snippets use the installed copy. For web apps, the <a href="#extension">Chrome extension</a> is less work.</p>
+        <h4>Obsidian</h4>
+        <ol>
+          <li>Open Settings, Appearance, CSS snippets and choose the folder button.</li>
+          <li>Save the first snippet there as redact-mono.css.</li>
+          <li>Reload snippets and turn it on.</li>
+        </ol>
+        <h4>Notion and web consoles</h4>
+        <ol>
+          <li>Install the Stylus browser extension.</li>
+          <li>Make a new UserCSS style and paste the second snippet.</li>
+          <li>Edit the domain list to match the sites you share.</li>
+        </ol>
+      </div>
+      <div class="snips">
+        <div class="snip">
+          <div class="snip-head"><span>.obsidian/snippets/redact-mono.css</span><button type="button" data-copy="c-obs">Copy snippet</button></div>
+<pre class="rm" id="c-obs" tabindex="0" role="region" aria-label="Obsidian snippet">.markdown-rendered code, .markdown-rendered code span,
 .HyperMD-codeblock, .HyperMD-codeblock span,
 .cm-inline-code {
   font-family: "Redact Mono", monospace !important;
@@ -517,10 +706,10 @@ return config</pre>
   font-feature-settings: "calt" 1 !important;
   white-space: pre !important;
 }</pre>
-          </div>
-          <div class="snip">
-            <div class="snip-head"><span>Stylus, UserCSS</span><button type="button" class="btn-text" data-copy="s-sty">Copy style</button></div>
-<pre class="rm" id="s-sty" tabindex="0" role="region" aria-label="Stylus style">/* ==UserStyle==
+        </div>
+        <div class="snip">
+          <div class="snip-head"><span>Stylus: UserCSS</span><button type="button" data-copy="c-sty">Copy style</button></div>
+<pre class="rm" id="c-sty" tabindex="0" role="region" aria-label="Stylus style">/* ==UserStyle==
 @name         Redact Mono
 @namespace    github.com/edeyow/redact-mono
 @version      1.0.0
@@ -536,19 +725,19 @@ return config</pre>
     white-space: pre !important;
   }
 }</pre>
-          </div>
         </div>
       </div>
-
     </div>
   </div>
 </section>
 
 </main>
 
-<footer class="wrap">
-  <p>Redact Mono is built on <a href="https://github.com/vercel/geist-font">Geist Mono</a> by The Geist Project Authors. Both are released under the <a href="OFL.txt">SIL Open Font License 1.1</a>.</p>
-  <p><a href="https://github.com/edeyow/redact-mono">github.com/edeyow/redact-mono</a></p>
+<div class="strip strip-end" aria-hidden="true"><p class="rm tape">sk-you.read.all.the.way.to.the.end.of.a.page.about.a.font.thank.you.now.put.the.guard.back.down.before.someone.joins.the.call.and.sees.what.is.in.your.dot.env.file.again</p></div>
+
+<footer class="wrap foot">
+  <p>Redact Mono is built on <a href="https://github.com/vercel/geist-font">Geist Mono</a> by The Geist Project Authors, and both are under the <a href="OFL.txt">SIL Open Font License 1.1</a>. This page is set in <a href="fonts/Archivo-OFL.txt">Archivo</a>, with panel lettering cut from <a href="fonts/PanelEngraving-OFL.txt">Routed Gothic</a>.</p>
+  <p><a href="https://github.com/edeyow/redact-mono">Source on GitHub</a></p>
 </footer>
 
 <div class="banner" aria-hidden="true">
@@ -556,6 +745,25 @@ return config</pre>
   <span class="when-off">SECRET // STOP SHARING YOUR SCREEN</span>
 </div>
 
-<script src="app.js" defer></script>
+<p class="sr" role="status" id="status"></p>
+
+<!-- Rubber-stamp ink: wobbly edges, patchy coverage. -->
+<svg class="sr" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="ink" x="-4%" y="-6%" width="108%" height="112%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".04 .05" numOctaves="3" seed="8" result="wobble"/>
+    <feDisplacementMap in="SourceGraphic" in2="wobble" scale="4.500" result="edge"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".38 .42" numOctaves="3" seed="21" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -3.400 0 0 0 2.450" result="holes"/>
+    <feComposite in="edge" in2="holes" operator="in"/>
+  </filter>
+  <filter id="ink-fine" x="-2%" y="-6%" width="104%" height="112%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".05 .07" numOctaves="2" seed="5" result="wobble"/>
+    <feDisplacementMap in="SourceGraphic" in2="wobble" scale="1.800" result="edge"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="13" result="grain"/>
+    <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.600 0 0 0 2.300" result="holes"/>
+    <feComposite in="edge" in2="holes" operator="in"/>
+  </filter>
+</svg>
+
 </body>
 </html>
