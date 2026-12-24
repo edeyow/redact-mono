@@ -516,6 +516,7 @@ def build_fea(font: TTFont) -> str:
     # Everything a character can turn into, except the two line separators
     any_text = sorted({glyph for char, glyph in cmap.items() if char not in (0x2028, 0x2029)})
     accented = sorted({glyph for char, glyph in cmap.items() if char > 0x7F and unicodedata.category(chr(char))[0] in "LMN"})
+    lines.append(f"@LETTER = [@ALNUM {' '.join(accented)}];")  # with one behind it, a ' is an apostrophe
     # Values in .env / JSON / YAML (excludes whitespace, quotes, commas, semicolons, brackets, =)
     lines.append(
         "@ENV_START = [@ALNUM underscore hyphen plus slash at exclam numbersign dollar "
@@ -706,7 +707,7 @@ def build_fea(font: TTFont) -> str:
                 before = gap.replace("@QUOTE", f"[{opens}]")
                 for lit in LITERALS:
                     value = f"{before} {' '.join(word_to_glyphs(cmap, lit))} [{closes}]"
-                    lines.append(f"    ignore sub @NAMED' {value} [@ALNUM {closes}];")  # 'none's business'
+                    lines.append(f"    ignore sub @NAMED' {value} [@LETTER {closes}];")  # 'none's business'
                     lines.append(f"    sub @NAMED' lookup not_a_name {value};")
             continue
         for names, literals in (("@NAMED", LITERALS), ("[colon.key colon.words]", TYPES)):
@@ -745,7 +746,7 @@ def build_fea(font: TTFont) -> str:
     lines.append("    sub state.env period' @ENV_BODY_ANY by state.env;")
     # A recovery phrase carries on through spaces, up to a quote or the end of the line
     lines.append("    sub state.phrase @PHRASE_BODY' by state.phrase;")
-    lines.append("    sub state.phrase [quotesingle quoteright]' @ALPHA by state.phrase;")
+    lines.append("    sub state.phrase [quotesingle quoteright]' @LETTER by state.phrase;")
     # A quoted value carries on through everything, up to the quote that closes it: not one after
     # a backslash, and not an apostrophe, which has a letter or a digit right behind it. In "x\\" the
     # two backslashes belong together, so that quote does close.
@@ -756,7 +757,7 @@ def build_fea(font: TTFont) -> str:
             lines.append(f"    sub state.{kind} [{closes}]' lookup to_{kind} [{closes}]' lookup to_{kind};")
         if kind in ("sq", "csq"):
             either = " ".join(f"{glyph} {glyph}.open" for glyph in closes.split())
-            lines.append(f"    sub state.{kind} [{either}]' lookup to_{kind} @ALNUM;")
+            lines.append(f"    sub state.{kind} [{either}]' lookup to_{kind} @LETTER;")
         lines.append(f"    sub {inside} @INSIDE_{kind.upper()}' lookup to_{kind};")
     lines.append("} env_val_propagate;")
     lines.append("")

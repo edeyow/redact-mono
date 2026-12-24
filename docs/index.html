@@ -509,7 +509,7 @@ font-family: "Redact Mono";</pre></div>
         <li><b>A key that wraps</b> In Chrome and Safari, a key that breaks across two lines shows its tail, and often all of it. Use <code>white-space: pre</code></li>
         <li><b>Keys on several lines</b> An SSH key or a <code>.pem</code> file shows in full. The font sees one line at a time</li>
         <li><b>A name and a value that aren't one piece of text</b> The rules stop where the font, size or weight changes, and at the edge of a box. A bold <code>Password:</code> can't cover a plain <code>hunter2</code>, and a label can't cover the table cell or field next to it. In Safari's engine, any tag in between is enough</li>
-        <li><b>Keys in CSS capitals</b> <code>text-transform: uppercase</code> turns <code>sk-</code> into <code>SK-</code>, and the font goes by the exact letters. In small caps it covers nothing at all, because browsers draw those in pieces</li>
+        <li><b>Keys in CSS capitals</b> <code>text-transform: uppercase</code> turns <code>sk-</code> into <code>SK-</code>, and the font goes by the exact letters. Small caps, and a first line or letter with a style of its own, are drawn in pieces, so nothing is covered there</li>
         <li><b>Other alphabets and emoji</b> Browsers hand those to the font separately. In a quoted password they stay readable, and so does what comes after. Accents are covered</li>
         <li><b>Copy and paste</b> The clipboard gets the real secret</li>
         <li><b>DevTools, the DOM, View Source</b> It's all there</li>
@@ -548,7 +548,7 @@ font-family: "Redact Mono";</pre></div>
       <p class="lead"><strong>Redact Mono Everywhere</strong> is a Chrome extension that sets any page in Redact Sans and its code in Redact Mono: Slack, GitHub, Stripe, AWS, email bodies and other frames included. It's on as soon as you install it. Look for the red ON badge before you share, and press Alt+Shift+R to switch it off and on.</p>
       <p class="actions">
         <a class="btn btn-ink" href="https://github.com/edeyow/redact-mono-extension">Get the extension</a>
-        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>185 KB</small></a>
+        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>186 KB</small></a>
       </p>
       <ol class="how-to">
         <li>Unzip it, then open <code>chrome://extensions</code>.</li>

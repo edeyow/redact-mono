@@ -333,6 +333,8 @@ def run_tests(name: str) -> None:
                 ("''", 'token="a" password=b c'),
                 ("''", "it's me"),
                 ("''", "none's business"),  # starts like the word none
+                ("''", "l'\u00e9t\u00e9 none"),
+                ("\u2018\u2019", "l\u2019\u00e9t\u00e9 none"),
                 ("''", "it''s doubled"),  # how YAML and PowerShell write it
                 ("''", 'true"'),  # not the word true, that would end with a '
                 ("\u201c\u201d", "(don\u2019t) tell"),
