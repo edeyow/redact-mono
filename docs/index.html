@@ -58,7 +58,7 @@
     <div class="pitch-side">
       <p>Redact Mono draws black bars over API keys, passwords, card numbers and emails while you type them. Redact Sans does it for chat and dashboards. The rules are compiled into the font files. No script reads your text.</p>
       <p class="actions">
-        <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>129 KB</small></a>
+        <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>130 KB</small></a>
         <a class="btn" href="#extension">Chrome extension</a>
       </p>
     </div>
@@ -429,7 +429,7 @@ font-family: "Redact Mono";</pre></div>
           </tr>
           <tr>
             <td class="code"><b>(b)(4)</b> trade secrets</td>
-            <th scope="row">Bot tokens and webhooks <small>keeps the bot's number and the address</small></th>
+            <th scope="row">Bot tokens and webhooks <small><span class="n-smart">keeps the bot's number and the address</span><span class="n-total">keeps the bot's number</span></small></th>
             <td class="shown"><code class="rm">7123456789&#58;AAHdqTcvCH1vGWJxfSeofSAs0K5</code><code class="rm">hooks.slack.com/serv&#105;ces/T01/B01/x7Kf9m</code></td>
           </tr>
           <tr>
@@ -513,7 +513,7 @@ font-family: "Redact Mono";</pre></div>
         <li><b>Vector PDFs</b> The bars sit on top of live, selectable text</li>
         <li><b>Screen readers</b> They read the secret aloud</li>
         <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through</li>
-        <li><b>Letter-spacing</b> In Chrome and Safari, any tracking switches the rules off. Add <code>font-variant-ligatures: contextual</code></li>
+        <li><b>Letter-spacing</b> In Chrome and Safari, any tracking switches the rules off. Add <code>font-feature-settings: "calt" 1</code></li>
         <li><b>A font that failed to load</b> The fallback hides nothing</li>
       </ul>
       <p class="rotate">If a key was ever on screen uncovered, rotate it.</p>
@@ -535,8 +535,8 @@ font-family: "Redact Mono";</pre></div>
       <div class="also">
         <p>For everything that isn't a browser, take the font itself.</p>
         <p class="actions">
-          <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>129 KB</small></a>
-          <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>47 KB</small></a>
+          <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>130 KB</small></a>
+          <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>48 KB</small></a>
         </p>
       </div>
     </div>
@@ -544,7 +544,7 @@ font-family: "Redact Mono";</pre></div>
       <p class="lead"><strong>Redact Mono Everywhere</strong> is a Chrome extension that sets any page in Redact Sans and its code in Redact Mono: Slack, GitHub, Stripe, AWS, email bodies and other frames included. Hit the shortcut before you share.</p>
       <p class="actions">
         <a class="btn btn-ink" href="https://github.com/edeyow/redact-mono-extension">Get the extension</a>
-        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>171 KB</small></a>
+        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>173 KB</small></a>
       </p>
       <ol class="how-to">
         <li>Unzip it, then open <code>chrome://extensions</code>.</li>
@@ -552,7 +552,7 @@ font-family: "Redact Mono";</pre></div>
         <li>Choose Load unpacked and pick the folder.</li>
         <li>Reload the tabs you already had open.</li>
       </ol>
-      <p class="fine">Chrome will warn that it can read and change every site. It needs that to change the font, makes no network requests and collects nothing. A long key that wraps onto a second line can still show, so widen the window first. It can't reach text painted on a canvas, like Google Docs. Needs Chrome 119 or later; Brave, Arc and Edge work too.</p>
+      <p class="fine">Chrome will warn that it can read and change every site. It needs that to change the font, makes no network requests and collects nothing. A long key that wraps onto a second line can still show, so widen the window first. It can't reach text painted on a canvas, like Google Docs. Needs Chrome 119 or later. Edge and Brave work too, and other Chromium browsers such as Arc should.</p>
     </div>
     <figure class="popup">
       <img src="extension-popup.webp" width="320" height="500" loading="lazy" alt="The extension's popup: a Redact Everywhere switch, a per-site switch, five bar colors, page scope, Sans or Mono, Total Blackout and Classified Tape.">
@@ -571,13 +571,13 @@ font-family: "Redact Mono";</pre></div>
     <div class="dl">
       <strong>Redact Mono</strong>
       <span>For editors, terminals and code</span>
-      <p><b>Regular</b> <a href="RedactMono-Regular.ttf" download aria-label="Redact Mono Regular .ttf, 129 KB">.ttf <small>129 KB</small></a> <a href="RedactMono-Regular.woff2" download aria-label="Redact Mono Regular .woff2, 47 KB">.woff2 <small>47 KB</small></a></p>
+      <p><b>Regular</b> <a href="RedactMono-Regular.ttf" download aria-label="Redact Mono Regular .ttf, 130 KB">.ttf <small>130 KB</small></a> <a href="RedactMono-Regular.woff2" download aria-label="Redact Mono Regular .woff2, 48 KB">.woff2 <small>48 KB</small></a></p>
     </div>
     <div class="dl">
       <strong>Redact Sans</strong>
       <span>For chat, feeds and dashboards</span>
-      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 130 KB">.ttf <small>130 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 50 KB">.woff2 <small>50 KB</small></a></p>
-      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 130 KB">.ttf <small>130 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 51 KB">.woff2 <small>51 KB</small></a></p>
+      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 132 KB">.ttf <small>132 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 51 KB">.woff2 <small>51 KB</small></a></p>
+      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 132 KB">.ttf <small>132 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 52 KB">.woff2 <small>52 KB</small></a></p>
     </div>
     <svg class="stamp stamp-declass" viewBox="0 0 460 210" role="img" aria-label="Stamp: declassified. Authority: SIL Open Font License 1.1. By: edeyow. Date: 23 December 2026.">
       <g filter="url(#ink)"><rect x="8" y="8" width="444" height="194" rx="8"/><text x="230" y="88" textLength="400" lengthAdjust="spacingAndGlyphs" font-size="78">DECLASSIFIED</text><path d="M30 106h400" stroke-width="4"/></g>
@@ -766,7 +766,7 @@ return config</pre>
 <div class="strip strip-end" aria-hidden="true"><p class="rm tape">sk-you.read.all.the.way.to.the.end.of.a.page.about.a.font.thank.you.now.put.the.guard.back.down.before.someone.joins.the.call.and.sees.what.is.in.your.dot.env.file.again</p></div>
 
 <footer class="wrap foot">
-  <p>Redact Mono is built on <a href="https://github.com/vercel/geist-font">Geist Mono</a> by The Geist Project Authors, and both are under the <a href="OFL.txt">SIL Open Font License 1.1</a>. This page is set in <a href="fonts/Archivo-OFL.txt">Archivo</a>, with panel lettering cut from <a href="fonts/PanelEngraving-OFL.txt">Routed Gothic</a>.</p>
+  <p>Redact Mono and Redact Sans are built on <a href="https://github.com/vercel/geist-font">Geist Mono and Geist</a> by The Geist Project Authors, and all of them are under the <a href="OFL.txt">SIL Open Font License 1.1</a>. This page is set in <a href="fonts/Archivo-OFL.txt">Archivo</a>, with panel lettering cut from <a href="fonts/PanelEngraving-OFL.txt">Routed Gothic</a>.</p>
   <p><a href="https://github.com/edeyow/redact-mono">Source on GitHub</a></p>
 </footer>
 

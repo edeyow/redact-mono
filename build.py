@@ -644,6 +644,8 @@ def build_fea(font: TTFont) -> str:
         kw_toks = " ".join("@SP" if tok == "space" else tok for tok in word_to_ci_tokens(cmap, kw))
         lines.append(f"    sub {kw_toks} [equal colon]' lookup to_words;")
         lines.append(f"    sub {kw_toks} @SP equal' lookup to_words;")
+        lines.append(f"    sub {kw_toks} @QUOTE colon' lookup to_words;")
+        lines.append(f"    sub {kw_toks} @QUOTE @SP colon' lookup to_words;")
     # ~/.aws/credentials puts spaces around the = and no quotes
     lines.append(f"    sub {' '.join(word_to_ci_tokens(cmap, 'SECRET_ACCESS_KEY'))} @SP equal' lookup to_loose;")
     for kw, ci in env_keywords:
@@ -666,11 +668,16 @@ def build_fea(font: TTFont) -> str:
         lines.append(f"    sub @NAMED' lookup not_a_name {gap} zero [x X] @HEX @HEX @HEX @HEX state.hex;")
         for scheme in db_schemes:
             lines.append(f"    sub @NAMED' lookup not_a_name {gap} {' '.join(word_to_glyphs(cmap, scheme)[:-1])} slash.uri;")
-        # AUTH=false and `password: string` hide nothing. The word has to stop there, though:
-        # PASSWORD=trueblood99 is a password.
+        # AUTH=false and `password: string` hide nothing, but only if that is the whole value.
+        # PASSWORD=trueblood99 is a password, and "true" is a word in recovery phrases.
         for lit in LITERALS:
             word = " ".join(word_to_glyphs(cmap, lit))
+            if gap.endswith("@QUOTE"):
+                lines.append(f"    sub @NAMED' lookup not_a_name {gap} {word} @QUOTE;")
+                continue
             lines.append(f"    ignore sub @NAMED' {gap} {word} @ENV_BODY_ANY;")
+            lines.append(f"    ignore sub @NAMED' {gap} {word} period @ENV_BODY_ANY;")
+            lines.append(f"    ignore sub @WORDS' {gap} {word} @SP @ALPHA;")
             lines.append(f"    sub @NAMED' lookup not_a_name {gap} {word};")
     lines.append("} harmless_values;")
     lines.append("")
@@ -830,6 +837,10 @@ def build_fea(font: TTFont) -> str:
         "    sub zero' lookup to_bar [x X]' lookup to_bar "
         "@HEX' lookup to_bar @HEX' lookup to_bar @HEX' lookup to_bar @HEX' lookup to_bar state.hex;"
     )
+    # Keys without a prefix keep their first four characters, until here
+    for run, state in (("@HEX", "state.hex"), ("@ALNUM", "state.tok")):
+        four = " ".join([f"{run}' lookup to_bar"] * 4)
+        lines.append(f"    sub {four} {state};")
     # Blackout DB URI schemes before state.env
     for scheme in db_schemes:
         sg = [*word_to_glyphs(cmap, scheme)[:-1], "slash.uri"]

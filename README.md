@@ -10,8 +10,8 @@ The rules are compiled into the font files. Your text never changes, only how it
 
 | | For | Files |
 | --- | --- | --- |
-| **Redact Mono** | Editors, terminals, code. Built on Geist Mono. | [`.ttf`](dist/RedactMono-Regular.ttf) · [`.woff2`](dist/RedactMono-Regular.woff2) (47 KB) |
-| **Redact Sans** | Chat, feeds, dashboards. Built on Geist. | Regular [`.ttf`](dist/RedactSans-Regular.ttf) · [`.woff2`](dist/RedactSans-Regular.woff2) (50 KB), Bold [`.ttf`](dist/RedactSans-Bold.ttf) · [`.woff2`](dist/RedactSans-Bold.woff2) (51 KB) |
+| **Redact Mono** | Editors, terminals, code. Built on Geist Mono. | [`.ttf`](dist/RedactMono-Regular.ttf) · [`.woff2`](dist/RedactMono-Regular.woff2) (48 KB) |
+| **Redact Sans** | Chat, feeds, dashboards. Built on Geist. | Regular [`.ttf`](dist/RedactSans-Regular.ttf) · [`.woff2`](dist/RedactSans-Regular.woff2) (51 KB), Bold [`.ttf`](dist/RedactSans-Bold.ttf) · [`.woff2`](dist/RedactSans-Bold.woff2) (52 KB) |
 
 ## What it covers
 
@@ -56,8 +56,7 @@ It leaves `0xdeadbeef`, `v1.2.3`, `task-runner`, `@types/node`, `AUTH=false`, `p
 
 .logs {
   font-family: "Redact Mono", monospace;
-  font-variant-ligatures: contextual; /* without this, letter-spacing switches the bars off */
-  font-feature-settings: "calt" 1;    /* add "ss01" 1, "ss02" 1 */
+  font-feature-settings: "calt" 1;    /* letter-spacing switches the bars off without this. Add "ss01" 1, "ss02" 1 */
   font-palette: --redact-chalk;       /* leave out for black bars */
   white-space: pre;                   /* a secret that wraps shows its tail */
 }
@@ -73,7 +72,7 @@ Install the `.ttf`, pick the font, and switch on ligatures.
 - **iTerm2:** Settings, Profiles, Text: choose the font and turn on ligatures.
 - **Windows Terminal:** `"font": { "face": "Redact Mono", "features": { "calt": 1 } }`
 
-Every app draws text its own way. Try a fake key first.
+Every app draws text its own way, and we only tested browsers. Try a fake key first.
 
 ## What it can't do
 
