@@ -327,7 +327,10 @@ def run_tests(name: str) -> None:
                 ('""', '\\"escaped first'),
                 ('""', "ends in a backslash \\\\"),
                 ('""', "string"),  # a type name, but here it's the password
+                ('""', "secret='test' hunter2"),  # a name and quotes inside the value
+                ('""', "token=`a` password: \u201cb\u201d c"),
                 ("''", 'say "hi" twice'),
+                ("''", 'token="a" password=b c'),
                 ("''", "it's me"),
                 ("''", "none's business"),  # starts like the word none
                 ("''", "it''s doubled"),  # how YAML and PowerShell write it

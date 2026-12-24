@@ -548,9 +548,11 @@ def build_fea(font: TTFont) -> str:
         "@ALL_STATES = [state.tok state.env state.phrase state.hex state.cc "
         "state.email_at state.email_l state.email_r state.ip " + " ".join(f"state.{kind}" for kind in QUOTED) + "];"
     )
-    lines.append(f"@ANYTHING = [{' '.join(any_text)} @NAMED slash.uri @ALL_STATES];")
+    # A quoted value can have a name with a quoted value of its own in it: "token='x' y"
+    anything = any_text + [f"{glyph}.open" for glyph in TWINS["open"]]
+    lines.append(f"@ANYTHING = [{' '.join(anything)} @NAMED slash.uri @ALL_STATES];")
     for kind, (_, closes) in QUOTED.items():
-        inside = [glyph for glyph in any_text if glyph not in closes.split()]
+        inside = [glyph for glyph in anything if glyph.removesuffix(".open") not in closes.split()]
         lines.append(f"@INSIDE_{kind.upper()} = [{' '.join(inside)} @NAMED slash.uri @ALL_STATES];")
     # In "Password:", the quote after the colon closes, it doesn't open. So a value can't start with
     # anything that usually comes after a closing quote.
@@ -753,7 +755,8 @@ def build_fea(font: TTFont) -> str:
         if kind in ("dq", "sq"):  # YAML, SQL and PowerShell write it twice: 'it''s'
             lines.append(f"    sub state.{kind} [{closes}]' lookup to_{kind} [{closes}]' lookup to_{kind};")
         if kind in ("sq", "csq"):
-            lines.append(f"    sub state.{kind} [{closes}]' lookup to_{kind} @ALNUM;")
+            either = " ".join(f"{glyph} {glyph}.open" for glyph in closes.split())
+            lines.append(f"    sub state.{kind} [{either}]' lookup to_{kind} @ALNUM;")
         lines.append(f"    sub {inside} @INSIDE_{kind.upper()}' lookup to_{kind};")
     lines.append("} env_val_propagate;")
     lines.append("")

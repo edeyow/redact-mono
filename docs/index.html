@@ -508,7 +508,7 @@ font-family: "Redact Mono";</pre></div>
       <ul>
         <li><b>A key that wraps</b> In Chrome and Safari, a key that breaks across two lines shows its tail, and often all of it. Use <code>white-space: pre</code></li>
         <li><b>Keys on several lines</b> An SSH key or a <code>.pem</code> file shows in full. The font sees one line at a time</li>
-        <li><b>A name and a value in different styles</b> The rules stop where the font, size or weight changes. A bold <code>Password:</code> can't cover a plain <code>hunter2</code>. In Safari's engine, any tag in between is enough</li>
+        <li><b>A name and a value that aren't one piece of text</b> The rules stop where the font, size or weight changes, and at the edge of a box. A bold <code>Password:</code> can't cover a plain <code>hunter2</code>, and a label can't cover the table cell or field next to it. In Safari's engine, any tag in between is enough</li>
         <li><b>Keys in CSS capitals</b> <code>text-transform: uppercase</code> turns <code>sk-</code> into <code>SK-</code>, and the font goes by the exact letters</li>
         <li><b>Other alphabets and emoji</b> Browsers hand those to the font separately. In a quoted password they stay readable, and so does what comes after. Accents are covered</li>
         <li><b>Copy and paste</b> The clipboard gets the real secret</li>
@@ -529,13 +529,13 @@ font-family: "Redact Mono";</pre></div>
 <section class="alloy" id="extension" aria-labelledby="ext-h">
   <div class="wrap ext">
     <div class="ext-main">
-      <h2 id="ext-h">One shortcut, every tab.</h2>
+      <h2 id="ext-h">Covers every tab.</h2>
       <button type="button" class="caps" id="caps" aria-label="Alt Shift R: toggle redaction on this page">
         <span class="kc" data-key="Alt"><b>Alt</b></span>
         <span class="kc kc-wide" data-key="Shift"><b>Shift</b></span>
         <span class="kc kc-hot" data-key="R"><b>R</b></span>
       </button>
-      <p class="ext-try">Press them now. They work on this page too.</p>
+      <p class="ext-try">These switch it off and on. Press them, they work here too.</p>
       <div class="also">
         <p>For everything that isn't a browser, take the font itself.</p>
         <p class="actions">
@@ -580,8 +580,8 @@ font-family: "Redact Mono";</pre></div>
     <div class="dl">
       <strong>Redact Sans</strong>
       <span>For chat, feeds and dashboards</span>
-      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 151 KB">.ttf <small>151 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 54 KB">.woff2 <small>54 KB</small></a></p>
-      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 151 KB">.ttf <small>151 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 56 KB">.woff2 <small>56 KB</small></a></p>
+      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 152 KB">.ttf <small>152 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 55 KB">.woff2 <small>55 KB</small></a></p>
+      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 152 KB">.ttf <small>152 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 56 KB">.woff2 <small>56 KB</small></a></p>
     </div>
     <svg class="stamp stamp-declass" viewBox="0 0 460 210" role="img" aria-label="Stamp: declassified. Authority: SIL Open Font License 1.1. By: edeyow. Date: 23 December 2026.">
       <g filter="url(#ink)"><rect x="8" y="8" width="444" height="194" rx="8"/><text x="230" y="88" textLength="400" lengthAdjust="spacingAndGlyphs" font-size="78">DECLASSIFIED</text><path d="M30 106h400" stroke-width="4"/></g>
