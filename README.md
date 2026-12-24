@@ -78,6 +78,7 @@ Every app draws text its own way. Try a fake key first.
 ## What it can't do
 
 - **A key that wraps onto a second line. This is the one to watch for.** Chrome and Safari draw every line on its own, so the font loses track of the key. The rest of it shows, and with a key that has hyphens, like `sk-proj-…`, often all of it. Keep secrets on one line with `white-space: pre`, or turn word wrap off. Firefox doesn't have this problem.
+- **A name and a value in different styles,** like a bold `Password:` in front of a plain `hunter2`. The rules stop where the font, the size or the weight changes.
 - **Secrets it can't recognize,** like "my password is hunter2" or a random string without a name in front.
 - **Anything that reads text instead of pixels:** the clipboard, DevTools, screen readers, PDFs with selectable text.
 - **A font that didn't load.** The fallback hides nothing.

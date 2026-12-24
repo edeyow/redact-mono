@@ -507,11 +507,11 @@ font-family: "Redact Mono";</pre></div>
       <p class="layer">The data layer: anything that gets characters.</p>
       <ul>
         <li><b>A key that wraps</b> In Chrome and Safari, a key that breaks across two lines shows its tail, and often all of it. Use <code>white-space: pre</code></li>
+        <li><b>A name and a value in different styles</b> The rules stop where the font, size or weight changes. A bold <code>Password:</code> can't cover a plain <code>hunter2</code>. In Safari's engine, any tag in between is enough</li>
         <li><b>Copy and paste</b> The clipboard gets the real secret</li>
         <li><b>DevTools, the DOM, View Source</b> It's all there</li>
         <li><b>Vector PDFs</b> The bars sit on top of live, selectable text</li>
         <li><b>Screen readers</b> They read the secret aloud</li>
-        <li><b>Syntax highlighting in WebKit</b> In Safari's engine, a tag between a key and its value breaks the match</li>
         <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through</li>
         <li><b>Letter-spacing</b> In Chrome and Safari, any tracking switches the rules off. Add <code>font-variant-ligatures: contextual</code></li>
         <li><b>A font that failed to load</b> The fallback hides nothing</li>
