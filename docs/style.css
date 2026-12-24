@@ -9,6 +9,8 @@
        url("RedactMono-Regular.ttf") format("truetype");
   font-display: block; /* swap would flash the secrets in a fallback font */
 }
+@font-face { font-family: "Redact Sans"; src: url("RedactSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Redact Sans"; src: url("RedactSans-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Geist Mono"; src: url("fonts/GeistMono-Regular.woff2") format("woff2"); font-display: swap; }
 @font-face { font-family: "Archivo"; src: url("fonts/Archivo.woff2") format("woff2"); font-weight: 400 800; font-stretch: 75% 100%; font-display: swap; }
 @font-face { font-family: "Panel Engraving"; src: url("fonts/PanelEngraving.woff2") format("woff2"); font-display: swap; }
@@ -17,6 +19,10 @@
 @font-palette-values --redact-chalk { font-family: "Redact Mono"; base-palette: 1; }
 @font-palette-values --redact-red   { font-family: "Redact Mono"; base-palette: 2; }
 @font-palette-values --redact-amber { font-family: "Redact Mono"; base-palette: 3; }
+@font-palette-values --redact-ink   { font-family: "Redact Sans"; base-palette: 0; }
+@font-palette-values --redact-chalk { font-family: "Redact Sans"; base-palette: 1; }
+@font-palette-values --redact-red   { font-family: "Redact Sans"; base-palette: 2; }
+@font-palette-values --redact-amber { font-family: "Redact Sans"; base-palette: 3; }
 @font-palette-values --wallpaper    { font-family: "Redact Mono"; base-palette: 3; override-colors: 0 #14191c, 1 #14191c, 2 #20292d; }
 
 @property --x { syntax: "<number>"; inherits: true; initial-value: 58; }
@@ -383,7 +389,8 @@ h4 { font-size: 17px; font-weight: 700; }
 .sheet .grid > * { padding: 5px 0; border-top: 1px solid var(--w-line); line-height: 22px; }
 .sheet .grid > span { color: var(--w-dim); }
 
-.chat { grid-template-columns: 172px minmax(0, 1fr); }
+.chat { --face: "Redact Sans", system-ui, sans-serif; grid-template-columns: 172px minmax(0, 1fr); }
+:root:has(#f-geist:checked) .chat { --calt: 0; --ss01: 0; --ss02: 0; } /* Redact Sans with its rules off is Geist */
 .thread { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
 .msgs { min-width: max-content; padding: 14px 22px 8px; }
 .msgs li + li { margin-top: 9px; }
@@ -419,6 +426,8 @@ h4 { font-size: 17px; font-weight: 700; }
 }
 
 /* ---------- The scanner ---------- */
+
+main { overflow-x: clip; } /* the beam is easier to grab than it looks, and reaches past the edge */
 
 .scanner {
   --g: clamp(56px, calc(var(--x) * 1%), calc(100% - 56px)); /* the grip stays on the stage when the beam reaches an edge */
@@ -699,6 +708,11 @@ figcaption { font-size: 15px; font-weight: 700; }
 #fea { margin-top: 12px; overflow-x: auto; font-size: 15px; line-height: 1.6; }
 .drawing svg { display: block; width: 100%; max-width: 560px; height: auto; margin-top: 6px; }
 .under figure > p { max-width: 62ch; margin-top: 12px; font-size: 15px; line-height: 1.45; }
+.widths { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: 8px 40px; margin-top: 8px; padding-top: 20px; border-top: 2px solid var(--ink); }
+.widths figcaption { grid-column: 1 / -1; }
+.widths svg { display: block; width: 100%; max-width: 620px; height: auto; }
+.widths.widths p { align-self: center; margin-top: 0; }
+.letters text { font: 1000px "Redact Sans", sans-serif; font-feature-settings: "calt" 0; text-anchor: middle; fill: var(--secret); }
 .dims text { font: 600 30px var(--sans); text-anchor: middle; fill: var(--ink); }
 
 /* ---------- Coverage ---------- */
@@ -837,9 +851,15 @@ figcaption { font-size: 15px; font-weight: 700; }
 
 .install { padding-block: clamp(72px, 9vw, 128px); }
 .release { display: grid; grid-template-columns: 1fr 1fr 340px; gap: 20px 24px; align-items: center; }
-.dl { display: grid; gap: 5px; align-self: stretch; align-content: center; padding: 24px 26px; border: 2px solid var(--ink); background: var(--ink); color: #fff; text-decoration: none; }
+.dl { display: grid; gap: 5px; align-self: stretch; align-content: start; padding: 24px 26px; border: 2px solid var(--ink); background: var(--ink); color: #fff; }
+.dl p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.dl p + p { margin-top: 3px; }
+.dl b { width: 64px; }
+.dl a { display: inline-flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 7px 12px; border: 2px solid #fff; color: #fff; font-weight: 700; line-height: 18px; text-decoration: none; }
+.dl a small { font-size: 13px; font-weight: 400; }
+.dl a:hover { background: #fff; color: var(--ink); }
+.dl a:focus-visible { outline-color: #fff; }
 .dl strong { font-size: clamp(22px, 2.100vw, 31px); font-weight: 800; font-stretch: 75%; line-height: 1.05; overflow-wrap: anywhere; }
-.dl:hover { background: var(--sheet); color: var(--ink); }
 .stamp-declass { width: 100%; max-width: 340px; justify-self: center; transform: rotate(-5deg); }
 
 .guide { margin-top: 48px; border: 2px solid var(--ink); background: var(--sheet); }
@@ -880,6 +900,7 @@ figcaption { font-size: 15px; font-weight: 700; }
 .strip-end .tape { transform: rotate(.5deg); }
 .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 48px; padding-block: 34px 40px; font-size: 15px; }
 .foot p:first-child { max-width: 74ch; }
+.foot p:last-child a { display: inline-block; padding-block: 4px; }
 
 /* ================================================================ Other widths */
 

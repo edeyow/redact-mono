@@ -140,6 +140,7 @@ function openScene(tab) {
   $("menus").replaceChildren(...MENUS[scene].map((text, i) => make(i ? "span" : "b", "", text)));
   develop();
   report();
+  readBack(); // Slack is set in Redact Sans
   const strip = tab.parentElement;
   strip.scrollTo({ left: tab.offsetLeft - strip.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: calm.matches ? "auto" : "smooth" });
   if (redact.checked) glide(rest(), 420);
@@ -441,16 +442,19 @@ $("copy").addEventListener("click", async () => {
 
 /* Recorded from HarfBuzz with a message callback, one entry per lookup that changed the buffer:
    [lookup index, name, stage, buffer after it]. "." is an untouched glyph, "#" is bar.solid,
-   letters are marker glyphs (t tok, h hex, c cc, @ email_at, r email_r, l email_l). */
+   letters are marker glyphs (g go, t tok, h hex, c cc, @ email_at, r email_r, l email_l). */
 const SS01 = "ss01_blackout_prefixes";
 const ROLLS = {
   key: {
     text: join("sk", "-proj-9xK2mPq8vL4n"),
-    passes: [[7, "api_prefix_trigger", 1, "...t................"], [8, "api_tok_propagate", 2, "...ttttttttttttttttt"]],
-    ss01: [71, SS01, 3, "###ttttttttttttttttt"],
+    passes: [
+      [14, "api_prefix", 1, "..g................."], [15, "api_first", 1, "..gt................"], [16, "api_prefix_done", 1, "...t................"],
+      [17, "api_tok_propagate", 2, "...ttttttttttttttttt"],
+    ],
+    ss01: [39, SS01, 3, "###ttttttttttttttttt"],
     ends: ["...#################", "####################"],
     say: [
-      "The font finds sk- at a word boundary with at least six key characters after it. The first of those becomes a marker glyph, state.tok.",
+      "The font finds sk- at a word boundary with at least six key characters after it, and marks the hyphen. That turns the next character into a marker glyph, state.tok, and the hyphen goes back to normal.",
       "A key character after a marker becomes a marker. The shaper reads left to right and sees what it just changed, so one pass runs the whole key, or a 500-character JWT.",
       "Nothing to do backward. The marker still remembers what kind of secret this is, which is how Total Blackout knows to take the sk- as well.",
     ],
@@ -458,21 +462,19 @@ const ROLLS = {
   email: {
     text: "alice@acme.dev",
     passes: [
-      [19, "email_seed", 1, ".....@........"], [20, "email_fwd", 2, ".....@rrrrrrrr"],
-      [22, "email_bwd_01", 3, "....l@rrrrrrrr"], [24, "email_bwd_02", 3, "...ll@rrrrrrrr"], [26, "email_bwd_03", 3, "..lll@rrrrrrrr"],
-      [28, "email_bwd_04", 3, ".llll@rrrrrrrr"], [30, "email_bwd_05", 3, "lllll@rrrrrrrr"],
+      [31, "email_seed", 1, ".....@........"], [32, "email_fwd", 2, ".....@rrrrrrrr"], [34, "email_bwd", 3, "lllll@rrrrrrrr"],
     ],
     ends: ["##############", "##############"],
     say: [
       "Emails start in the middle. The @ needs a letter or digit before it, and a domain with a dot and two letters after it.",
       "The domain falls in a single pass, dot included.",
-      "The username sits behind the @, so it goes one character per lookup. The font carries 24 of those. alice needs five.",
+      "The username sits in front of the @. OpenType has one kind of rule that reads right to left, made for Nastaliq calligraphy, and a single pass of it covers a username of any length.",
     ],
   },
   card: {
     text: "4242-4242-4242-4242",
-    passes: [[17, "cc_redact", 1, "cccc.cccc.cccc....."]],
-    ss01: [71, SS01, 3, "cccc#cccc#cccc#####"],
+    passes: [[29, "cc_redact", 1, "cccc.cccc.cccc....."]],
+    ss01: [39, SS01, 3, "cccc#cccc#cccc#####"],
     ends: ["####.####.####.....", "###################"],
     say: [
       "All sixteen digits and their dashes have to match before anything changes. Then twelve digits flip at once, and the last four never do.",
@@ -482,8 +484,8 @@ const ROLLS = {
   },
   hex: {
     text: "0xac0974bec39a17e36ba4",
-    passes: [[10, "hex_key_trigger", 1, "......h..............."], [11, "hex_key_propagate", 2, "......hhhhhhhhhhhhhhhh"]],
-    ss01: [71, SS01, 3, "######hhhhhhhhhhhhhhhh"],
+    passes: [[19, "hex_key_trigger", 1, "......h..............."], [20, "hex_key_propagate", 2, "......hhhhhhhhhhhhhhhh"]],
+    ss01: [39, SS01, 3, "######hhhhhhhhhhhhhhhh"],
     ends: ["......################", "######################"],
     say: [
       "0x plus at least sixteen hex digits. The first four stay readable so you can tell two keys apart. The fifth becomes state.hex.",
@@ -498,21 +500,23 @@ const ROLLS = {
     say: [
       "Four hex digits. The rule wants sixteen, so it never fires.",
       "No marker, nothing to pass along.",
-      "None of the font's 74 lookups match this string, with ss01 on or off.",
+      "None of the font's 42 lookups match this string, with ss01 on or off.",
     ],
   },
 };
 const LAST = "Every marker becomes one glyph, bar.solid. This strip isn't a drawing: it's your browser, typing in Redact Mono.";
 const LAST_GAS = "No bar. Gas limits, colors and error codes stay readable. This strip is your browser, typing in Redact Mono.";
 const FEA = {
-  api_prefix_trigger: "sub s k hyphen @TOK_CHAR' lookup to_tok\n    @TOK_CHAR @TOK_CHAR @TOK_CHAR @TOK_CHAR @TOK_CHAR;",
+  api_prefix: "sub s k hyphen' lookup to_go\n    @TOK_CHAR @TOK_CHAR @TOK_CHAR @TOK_CHAR @TOK_CHAR @TOK_CHAR;",
+  api_first: "sub @GO @TOK_CHAR' lookup to_tok;",
+  api_prefix_done: "sub hyphen.go by hyphen;",
   api_tok_propagate: "sub state.tok @TOK_BODY' by state.tok;",
   hex_key_trigger: "sub zero [x X] @HEX @HEX @HEX @HEX @HEX' lookup to_hex\n    @HEX @HEX @HEX @HEX @HEX @HEX @HEX @HEX @HEX @HEX @HEX;",
   hex_key_propagate: "sub state.hex @HEX' by state.hex;",
   cc_redact: "sub @DIGIT' lookup to_cc  ...three more...  hyphen'\n    ...the same twice more...\n    hyphen @DIGIT @DIGIT @DIGIT @DIGIT;",
   email_seed: "sub @ALNUM at' lookup to_email_at\n    @EMAIL_DOM_CHAR @EMAIL_DOM_CHAR @EMAIL_DOM_CHAR @EMAIL_DOM_CHAR\n    period @ALPHA @ALPHA;",
   email_fwd: "sub [state.email_at state.email_r] @EMAIL_DOM_CHAR' by state.email_r;\nsub [state.email_at state.email_r] period' @ALNUM by state.email_r;",
-  email_bwd: "sub @EMAIL_USER_SAFE' [state.email_at state.email_l] by state.email_l;",
+  email_bwd: "rsub @EMAIL_USER_SAFE' [state.email_at state.email_l]\n    by state.email_l;",
   finalize_bars: "sub @ALL_STATES by bar.solid;",
   ss02_hatch_bars: "sub bar.solid by bar.hatch;",
 };
@@ -521,7 +525,7 @@ const FEA_SS01 = {
   hex: "sub zero' lookup to_bar [x X]' lookup to_bar\n    @HEX' lookup to_bar  ...three more...  state.hex;",
   card: "sub state.cc hyphen' lookup to_bar state.cc;\nsub state.cc hyphen' lookup to_bar @DIGIT' lookup to_bar  ...three more...;",
 };
-const MARKS = { t: "tok", h: "hex", c: "cc", "@": "@", r: "r", l: "l" };
+const MARKS = { g: "go", t: "tok", h: "hex", c: "cc", "@": "@", r: "r", l: "l" };
 
 const strips = all("#strips > li");
 const scrub = $("scrub");
@@ -537,8 +541,8 @@ function load() {
   if (black && ss01) run.push(ss01);
   const end = ends[Number(black)];
   if (end.includes("#")) {
-    run.push([72, "finalize_bars", 4, end]);
-    if (hatch) run.push([73, "ss02_hatch_bars", 4, end.replaceAll("#", "/")]);
+    run.push([40, "finalize_bars", 4, end]);
+    if (hatch) run.push([41, "ss02_hatch_bars", 4, end.replaceAll("#", "/")]);
   }
   scrub.max = run.length;
   scrub.disabled = $("play").disabled = !run.length;
@@ -574,7 +578,7 @@ function expose(fresh = false) {
     const names = own.map((pass) => `lookup ${pass[0]}  ${pass[1]}`);
     strip.querySelector(".edge").textContent = strip.classList.contains("later")
       ? ""
-      : names.length > 2 ? `lookups ${own[0][0]} to ${own.at(-1)[0]}  ${own[0][1]} to ${own.at(-1)[1].slice(-2)}` : names.join("   ") || (step > 1 && !run.length ? "nothing matched" : "nothing to do here");
+      : names.length > 2 ? `lookups ${own[0][0]} to ${own.at(-1)[0]}  ${own[0][1]} …` : names.join("   ") || (step > 1 && !run.length ? "nothing matched" : "nothing to do here");
   });
 
   const inked = run.slice(0, at).map((pass) => pass[1]);
@@ -588,7 +592,7 @@ function expose(fresh = false) {
   $("next").disabled = done;
   $("pass").textContent = !run.length ? "No lookup matches this one." : current ? `Pass ${at} of ${run.length}: ${current[1]}` : `Plain text, ${`${run.length} ${run.length === 1 ? "pass" : "passes"}`} to go`;
   const name = current?.[1] ?? "";
-  $("fea").textContent = !run.length ? "# sixteen hex digits needed, four found" : name === SS01 ? FEA_SS01[roll] : (FEA[name.replace(/_\d\d$/, "")] ?? "# nothing has run yet");
+  $("fea").textContent = !run.length ? "# sixteen hex digits needed, four found" : name === SS01 ? FEA_SS01[roll] : (FEA[name] ?? "# nothing has run yet");
   $("fea-note").hidden = !$("fea").textContent.includes("'");
 }
 
@@ -608,7 +612,7 @@ function play() {
     if (at >= run.length) return pause();
     step(at + 1);
     const spread = document.querySelectorAll("#strips .new").length;
-    playing = setTimeout(beat, (run[at - 1][2] === 3 && roll === "email" ? 420 : 900) + spread * 26);
+    playing = setTimeout(beat, 900 + spread * 26);
   };
   playing = setTimeout(beat, 500);
 }

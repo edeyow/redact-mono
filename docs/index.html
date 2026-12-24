@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redact Mono: the font that covers for you</title>
-<meta name="description" content="An OpenType font that draws black bars over API keys, passwords, card numbers and emails while you type them. The rules are inside the font file. No JavaScript.">
+<meta name="description" content="An OpenType font that draws black bars over API keys, passwords, seed phrases, card numbers and emails while you type them. The rules are inside the font file. No JavaScript.">
 <link rel="canonical" href="https://edeyow.github.io/redact-mono/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Redact Mono">
@@ -56,7 +56,7 @@
   <div class="pitch">
     <h1 id="title">The font that covers for you.</h1>
     <div class="pitch-side">
-      <p>Redact Mono draws black bars over API keys, passwords, card numbers and emails while you type them. The rules are compiled into the font file. No script reads your text.</p>
+      <p>Redact Mono draws black bars over API keys, passwords, card numbers and emails while you type them. Redact Sans does it for chat and dashboards. The rules are compiled into the font files. No script reads your text.</p>
       <p class="actions">
         <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>129 KB</small></a>
         <a class="btn" href="#extension">Chrome extension</a>
@@ -269,8 +269,8 @@ font-family: "Redact Mono";</pre></div>
 
       <fieldset class="faces">
         <legend class="sr">Typeface</legend>
-        <label><input type="radio" name="face" id="f-redact" autocomplete="off" checked><span>Redact Mono</span></label>
-        <label><input type="radio" name="face" id="f-geist" autocomplete="off"><span>Geist Mono</span></label>
+        <label><input type="radio" name="face" id="f-redact" autocomplete="off" checked><span>Redact</span></label>
+        <label><input type="radio" name="face" id="f-geist" autocomplete="off"><span>Plain Geist</span></label>
       </fieldset>
 
       <div class="palette" role="radiogroup" aria-label="Bar color">
@@ -314,7 +314,7 @@ font-family: "Redact Mono";</pre></div>
   <div class="wrap">
     <div class="intro">
       <h2 id="how-h">How a font does this</h2>
-      <p>A font can swap one glyph for another depending on its neighbors. That's how <i>f</i> and <i>i</i> become a ligature. Redact Mono chains 74 of those lookups into a small state machine. These strips are a recording of HarfBuzz, the text shaper in Chrome and Firefox, running this exact font file one lookup at a time.</p>
+      <p>A font can swap one glyph for another depending on its neighbors. That's how <i>f</i> and <i>i</i> become a ligature. Redact Mono chains 42 of those lookups into a small state machine. These strips are a recording of HarfBuzz, the text shaper in Chrome and Firefox, running this exact font file one lookup at a time.</p>
     </div>
 
     <div class="table" id="table">
@@ -336,7 +336,7 @@ font-family: "Redact Mono";</pre></div>
           <div class="film"><div class="frames"></div><p class="edge"></p></div>
         </li>
         <li data-stage="3">
-          <div class="say"><h3>Backward</h3><p>Email usernames go one character per lookup, back from the @. Total Blackout also cuts in here.</p><label class="tick"><input type="checkbox" id="x-ss01" autocomplete="off"> Run it with <code>ss01</code></label></div>
+          <div class="say"><h3>Backward</h3><p>An email's username sits in front of the @, so one pass runs right to left. Total Blackout also cuts in here.</p><label class="tick"><input type="checkbox" id="x-ss01" autocomplete="off"> Run it with <code>ss01</code></label></div>
           <div class="film"><div class="frames"></div><p class="edge"></p></div>
         </li>
         <li data-stage="4">
@@ -372,6 +372,15 @@ font-family: "Redact Mono";</pre></div>
           </svg>
           <p>Every slot is 600 units wide, but the bar is drawn from -30 to 630, so neighbors overlap and no seam shows at any size. The hatch repeats every 300 units, so it tiles at any length. The colors are four palettes in the font's COLR and CPAL tables.</p>
         </figure>
+        <figure class="widths">
+          <figcaption>Why every bar is the same width</figcaption>
+          <svg viewBox="-40 -100 10880 4080" role="img" aria-label="Two bars over the same email address. The first is as wide as the letters, and small ticks on its edges line up with every letter below it. The second is made of equal bars, so its ticks line up with nothing.">
+            <path d="M-30 0h8851v1020H-30zM321 -90h60v1200h-60zM884 -90h60v1200h-60zM1459 -90h60v1200h-60zM2028 -90h60v1200h-60zM2613 -90h60v1200h-60zM3164 -90h60v1200h-60zM3543 -90h60v1200h-60zM4449 -90h60v1200h-60zM4939 -90h60v1200h-60zM5321 -90h60v1200h-60zM5868 -90h60v1200h-60zM6197 -90h60v1200h-60zM6583 -90h60v1200h-60zM7158 -90h60v1200h-60zM7753 -90h60v1200h-60zM7954 -90h60v1200h-60zM8188 -90h60v1200h-60z" fill="#0d0d0d"/>
+            <g class="letters"><text x="176" y="1900">f</text><text x="632" y="1900">o</text><text x="1202" y="1900">u</text><text x="1774" y="1900">n</text><text x="2350" y="1900">d</text><text x="2918" y="1900">e</text><text x="3384" y="1900">r</text><text x="4026" y="1900">@</text><text x="4724" y="1900">s</text><text x="5160" y="1900">t</text><text x="5624" y="1900">a</text><text x="6062" y="1900">r</text><text x="6420" y="1900">t</text><text x="6900" y="1900">u</text><text x="7486" y="1900">p</text><text x="7884" y="1900">.</text><text x="8101" y="1900">i</text><text x="8504" y="1900">o</text></g>
+            <path d="M-30 2500h10860v1020H-30zM570 2410h60v1200h-60zM1170 2410h60v1200h-60zM1770 2410h60v1200h-60zM2370 2410h60v1200h-60zM2970 2410h60v1200h-60zM3570 2410h60v1200h-60zM4170 2410h60v1200h-60zM4770 2410h60v1200h-60zM5370 2410h60v1200h-60zM5970 2410h60v1200h-60zM6570 2410h60v1200h-60zM7170 2410h60v1200h-60zM7770 2410h60v1200h-60zM8370 2410h60v1200h-60zM8970 2410h60v1200h-60zM9570 2410h60v1200h-60zM10170 2410h60v1200h-60z" fill="#0d0d0d"/>
+          </svg>
+          <p>In Redact Sans, a W is almost four times as wide as an i, and the bar over either one is 600 units. The first version had bars as wide as their letters, so a line would never move when you covered it. But where two bars meet, a screenshot shows a faint tick, and those ticks spell out every letter's width. That was enough to pick this address out of 372 guesses. Even bars only tell you how long the secret is.</p>
+        </figure>
       </div>
     </div>
   </div>
@@ -381,7 +390,7 @@ font-family: "Redact Mono";</pre></div>
 <section class="wrap coverage" id="coverage" aria-labelledby="coverage-h">
   <div class="intro">
     <h2 id="coverage-h">What it covers</h2>
-    <p>Eight kinds of secret, filed under the exemption codes US agencies write in the margin when they black out a page. Pick a mode and every line follows it. <span class="if-hover">Move the loupe over a bar to see what it's sitting on.</span></p>
+    <p>Ten kinds of secret, filed under the exemption codes US agencies write in the margin when they black out a page. Pick a mode and every line follows it. <span class="if-hover">Move the loupe over a bar to see what it's sitting on.</span></p>
   </div>
 
   <fieldset class="modes">
@@ -410,8 +419,18 @@ font-family: "Redact Mono";</pre></div>
           </tr>
           <tr>
             <td class="code"><b>(b)(4)</b> financial information</td>
-            <th scope="row">Hex private keys <small><span class="n-smart">keeps 0x and four digits</span><span class="n-total">keeps nothing</span></small></th>
+            <th scope="row">Private keys <small><span class="n-smart">keeps the first four</span><span class="n-total">keeps nothing</span></small></th>
             <td class="shown"><code class="rm">0xac0974bec39a17e36ba4a6b4d238ff94</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(4)</b> financial information</td>
+            <th scope="row">Seed phrases and quoted passwords <small>keeps the name, covers every word</small></th>
+            <td class="shown"><code class="rm">MNEMONIC="abandon ability able"</code><code class="rm">{"password": "correct horse"}</code></td>
+          </tr>
+          <tr>
+            <td class="code"><b>(b)(4)</b> trade secrets</td>
+            <th scope="row">Bot tokens and webhooks <small>keeps the bot's number and the address</small></th>
+            <td class="shown"><code class="rm">7123456789&#58;AAHdqTcvCH1vGWJxfSeofSAs0K5</code><code class="rm">hooks.slack.com/serv&#105;ces/T01/B01/x7Kf9m</code></td>
           </tr>
           <tr>
             <td class="code"><b>(b)(2)</b> internal practices</td>
@@ -445,7 +464,7 @@ font-family: "Redact Mono";</pre></div>
     <div class="page page-free">
       <p class="docline" aria-hidden="true">Approved For Release 2026/12/23 : RM-001</p>
       <svg class="stamp" viewBox="0 0 330 116" role="img" aria-label="Stamp: released in full"><g filter="url(#ink)"><rect x="7" y="7" width="316" height="102" rx="7"/><text x="165" y="77" textLength="280" lengthAdjust="spacingAndGlyphs" font-size="58">RELEASED IN FULL</text></g></svg>
-      <p>Look-alikes the font leaves alone. The test suite runs 25 lines like these with every feature on, and none of them misfire.</p>
+      <p>Look-alikes the font leaves alone. The test suite runs 30 lines like these with every feature on, and none of them misfire.</p>
       <dl>
         <div><dt class="rm">const x = 42;</dt><dd>nothing is named here</dd></div>
         <div><dt class="rm">0xff</dt><dd>a key needs 16 digits</dd></div>
@@ -491,10 +510,10 @@ font-family: "Redact Mono";</pre></div>
         <li><b>DevTools, the DOM, View Source</b> It's all there</li>
         <li><b>Vector PDFs</b> The bars sit on top of live, selectable text</li>
         <li><b>Screen readers</b> They read the secret aloud</li>
-        <li><b>Line wraps inside a secret</b> The rest of it can show on the next line. Use <code>white-space: pre</code></li>
+        <li><b>Line wraps inside a secret</b> In Chrome and Safari the rest of it shows on the next line. Use <code>white-space: pre</code></li>
         <li><b>Syntax highlighting in WebKit</b> In Safari's engine, a tag between a key and its value breaks the match</li>
         <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through</li>
-        <li><b>Long email usernames</b> Past 24 characters, the first letters show</li>
+        <li><b>Letter-spacing</b> In Chrome and Safari, any tracking switches the rules off. Add <code>font-variant-ligatures: contextual</code></li>
         <li><b>A font that failed to load</b> The fallback hides nothing</li>
       </ul>
       <p class="rotate">If a key was ever on screen uncovered, rotate it.</p>
@@ -517,25 +536,26 @@ font-family: "Redact Mono";</pre></div>
         <p>For everything that isn't a browser, take the font itself.</p>
         <p class="actions">
           <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>129 KB</small></a>
-          <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>44 KB</small></a>
+          <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>47 KB</small></a>
         </p>
       </div>
     </div>
     <div class="ext-side">
-      <p class="lead"><strong>Redact Mono Everywhere</strong> is a Chrome extension that sets any page in Redact Mono: Slack, GitHub, Stripe, AWS, iframes and shadow DOM included. Hit the shortcut before you share.</p>
+      <p class="lead"><strong>Redact Mono Everywhere</strong> is a Chrome extension that sets any page in Redact Sans and its code in Redact Mono: Slack, GitHub, Stripe, AWS, email bodies and other frames included. Hit the shortcut before you share.</p>
       <p class="actions">
         <a class="btn btn-ink" href="https://github.com/edeyow/redact-mono-extension">Get the extension</a>
-        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>72 KB</small></a>
+        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>170 KB</small></a>
       </p>
       <ol class="how-to">
         <li>Unzip it, then open <code>chrome://extensions</code>.</li>
         <li>Turn on Developer mode.</li>
         <li>Choose Load unpacked and pick the folder.</li>
+        <li>Reload the tabs you already had open.</li>
       </ol>
-      <p class="fine">It makes no network requests and asks for two permissions, <code>storage</code> and <code>activeTab</code>. You can pause it per site. Needs Chrome 119 or later; Brave, Arc and Edge work too.</p>
+      <p class="fine">Chrome will warn that it can read and change every site. It needs that to change the font, makes no network requests and collects nothing. It can't reach text painted on a canvas, like Google Docs. Needs Chrome 119 or later; Brave, Arc and Edge work too.</p>
     </div>
     <figure class="popup">
-      <img src="extension-popup.webp" width="320" height="460" loading="lazy" alt="The extension's popup: a Redact Everywhere switch, a per-site switch, five bar colors, page scope, Total Blackout and Classified Tape.">
+      <img src="extension-popup.webp" width="320" height="500" loading="lazy" alt="The extension's popup: a Redact Everywhere switch, a per-site switch, five bar colors, page scope, Sans or Mono, Total Blackout and Classified Tape.">
     </figure>
   </div>
 </section>
@@ -543,13 +563,22 @@ font-family: "Redact Mono";</pre></div>
 <!-- ================================================================ Install -->
 <section class="wrap install" id="install" aria-labelledby="install-h">
   <div class="intro">
-    <h2 id="install-h">Install the font</h2>
+    <h2 id="install-h">Install the fonts</h2>
     <p>Free for personal and commercial work. Try it with a fake key first: every app shapes text its own way, so check that yours goes black before you share anything real.</p>
   </div>
 
   <div class="release">
-    <a class="dl" href="RedactMono-Regular.ttf" download><strong>Download .ttf</strong><span>For editors, terminals and desktop apps, 129 KB</span></a>
-    <a class="dl" href="RedactMono-Regular.woff2" download><strong>Download .woff2</strong><span>For websites, 44 KB</span></a>
+    <div class="dl">
+      <strong>Redact Mono</strong>
+      <span>For editors, terminals and code</span>
+      <p><b>Regular</b> <a href="RedactMono-Regular.ttf" download aria-label="Redact Mono Regular .ttf, 129 KB">.ttf <small>129 KB</small></a> <a href="RedactMono-Regular.woff2" download aria-label="Redact Mono Regular .woff2, 47 KB">.woff2 <small>47 KB</small></a></p>
+    </div>
+    <div class="dl">
+      <strong>Redact Sans</strong>
+      <span>For chat, feeds and dashboards</span>
+      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 130 KB">.ttf <small>130 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 50 KB">.woff2 <small>50 KB</small></a></p>
+      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 130 KB">.ttf <small>130 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 51 KB">.woff2 <small>51 KB</small></a></p>
+    </div>
     <svg class="stamp stamp-declass" viewBox="0 0 460 210" role="img" aria-label="Stamp: declassified. Authority: SIL Open Font License 1.1. By: edeyow. Date: 23 December 2026.">
       <g filter="url(#ink)"><rect x="8" y="8" width="444" height="194" rx="8"/><text x="230" y="88" textLength="400" lengthAdjust="spacingAndGlyphs" font-size="78">DECLASSIFIED</text><path d="M30 106h400" stroke-width="4"/></g>
       <g class="small" filter="url(#ink-fine)"><text x="32" y="142">Authority: SIL Open Font License 1.1</text><text x="32" y="181">By: edeyow</text><text class="end" x="428" y="181">Date: 23 DEC 2026</text></g>
@@ -572,7 +601,7 @@ font-family: "Redact Mono";</pre></div>
           <li>Add the <b>redacted</b> class to anything that might show a secret.</li>
           <li>Pick the palette that suits the background.</li>
         </ol>
-        <p>Add <b>ss01</b> to hide prefixes and last digits, <b>ss02</b> for hatched tape. They combine.</p>
+        <p>Add <b>ss01</b> to hide prefixes and last digits, <b>ss02</b> for hatched tape. They combine. For chat and dashboards, swap in <b>Redact Sans</b>: it works the same way and has a Bold.</p>
         <ul class="inks" aria-label="The four palettes">
           <li class="ink-0">0 CIA Ink <span class="rm">sk-9xK2mPq8</span></li>
           <li class="ink-1">1 Terminal Chalk <span class="rm">sk-9xK2mPq8</span></li>
