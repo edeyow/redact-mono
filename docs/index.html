@@ -58,7 +58,7 @@
     <div class="pitch-side">
       <p>Redact Mono draws black bars over API keys, passwords, card numbers and emails while you type them. Redact Sans does it for chat and dashboards. The rules are compiled into the font files, so covering takes no script. What you type on this page never leaves your browser.</p>
       <p class="actions">
-        <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>148 KB</small></a>
+        <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>152 KB</small></a>
         <a class="btn" href="#extension">Chrome extension</a>
       </p>
     </div>
@@ -314,7 +314,7 @@ font-family: "Redact Mono";</pre></div>
   <div class="wrap">
     <div class="intro">
       <h2 id="how-h">How a font does this</h2>
-      <p>A font can swap one glyph for another depending on its neighbors. That's how <i>f</i> and <i>i</i> become a ligature. Redact Mono chains 45 of those lookups into a small state machine. These strips are a recording of HarfBuzz, the text shaper in Chrome and Firefox, running this exact font file one lookup at a time.</p>
+      <p>A font can swap one glyph for another depending on its neighbors. That's how <i>f</i> and <i>i</i> become a ligature. Redact Mono chains 48 of those lookups into a small state machine. These strips are a recording of HarfBuzz, the text shaper in Chrome and Firefox, running this exact font file one lookup at a time.</p>
     </div>
 
     <div class="table" id="table">
@@ -507,6 +507,7 @@ font-family: "Redact Mono";</pre></div>
       <p class="layer">The data layer: anything that gets characters.</p>
       <ul>
         <li><b>A key that wraps</b> In Chrome and Safari, a key that breaks across two lines shows its tail, and often all of it. Use <code>white-space: pre</code></li>
+        <li><b>Keys on several lines</b> An SSH key or a <code>.pem</code> file shows in full. The font sees one line at a time</li>
         <li><b>A name and a value in different styles</b> The rules stop where the font, size or weight changes. A bold <code>Password:</code> can't cover a plain <code>hunter2</code>. In Safari's engine, any tag in between is enough</li>
         <li><b>Keys in CSS capitals</b> <code>text-transform: uppercase</code> turns <code>sk-</code> into <code>SK-</code>, and the font goes by the exact letters</li>
         <li><b>Other alphabets and emoji</b> Browsers hand those to the font separately. In a quoted password they stay readable, and so does what comes after. Accents are covered</li>
@@ -538,8 +539,8 @@ font-family: "Redact Mono";</pre></div>
       <div class="also">
         <p>For everything that isn't a browser, take the font itself.</p>
         <p class="actions">
-          <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>148 KB</small></a>
-          <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>50 KB</small></a>
+          <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>152 KB</small></a>
+          <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>52 KB</small></a>
         </p>
       </div>
     </div>
@@ -547,7 +548,7 @@ font-family: "Redact Mono";</pre></div>
       <p class="lead"><strong>Redact Mono Everywhere</strong> is a Chrome extension that sets any page in Redact Sans and its code in Redact Mono: Slack, GitHub, Stripe, AWS, email bodies and other frames included. It's on as soon as you install it. Look for the red ON badge before you share, and press Alt+Shift+R to switch it off and on.</p>
       <p class="actions">
         <a class="btn btn-ink" href="https://github.com/edeyow/redact-mono-extension">Get the extension</a>
-        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>180 KB</small></a>
+        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>185 KB</small></a>
       </p>
       <ol class="how-to">
         <li>Unzip it, then open <code>chrome://extensions</code>.</li>
@@ -574,13 +575,13 @@ font-family: "Redact Mono";</pre></div>
     <div class="dl">
       <strong>Redact Mono</strong>
       <span>For editors, terminals and code</span>
-      <p><b>Regular</b> <a href="RedactMono-Regular.ttf" download aria-label="Redact Mono Regular .ttf, 148 KB">.ttf <small>148 KB</small></a> <a href="RedactMono-Regular.woff2" download aria-label="Redact Mono Regular .woff2, 50 KB">.woff2 <small>50 KB</small></a></p>
+      <p><b>Regular</b> <a href="RedactMono-Regular.ttf" download aria-label="Redact Mono Regular .ttf, 152 KB">.ttf <small>152 KB</small></a> <a href="RedactMono-Regular.woff2" download aria-label="Redact Mono Regular .woff2, 52 KB">.woff2 <small>52 KB</small></a></p>
     </div>
     <div class="dl">
       <strong>Redact Sans</strong>
       <span>For chat, feeds and dashboards</span>
-      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 148 KB">.ttf <small>148 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 53 KB">.woff2 <small>53 KB</small></a></p>
-      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 148 KB">.ttf <small>148 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 54 KB">.woff2 <small>54 KB</small></a></p>
+      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 151 KB">.ttf <small>151 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 54 KB">.woff2 <small>54 KB</small></a></p>
+      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 151 KB">.ttf <small>151 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 56 KB">.woff2 <small>56 KB</small></a></p>
     </div>
     <svg class="stamp stamp-declass" viewBox="0 0 460 210" role="img" aria-label="Stamp: declassified. Authority: SIL Open Font License 1.1. By: edeyow. Date: 23 December 2026.">
       <g filter="url(#ink)"><rect x="8" y="8" width="444" height="194" rx="8"/><text x="230" y="88" textLength="400" lengthAdjust="spacingAndGlyphs" font-size="78">DECLASSIFIED</text><path d="M30 106h400" stroke-width="4"/></g>

@@ -703,7 +703,9 @@ def build_fea(font: TTFont) -> str:
             for opens, closes in QUOTED.values():
                 before = gap.replace("@QUOTE", f"[{opens}]")
                 for lit in LITERALS:
-                    lines.append(f"    sub @NAMED' lookup not_a_name {before} {' '.join(word_to_glyphs(cmap, lit))} [{closes}];")
+                    value = f"{before} {' '.join(word_to_glyphs(cmap, lit))} [{closes}]"
+                    lines.append(f"    ignore sub @NAMED' {value} [@ALNUM {closes}];")  # 'none's business'
+                    lines.append(f"    sub @NAMED' lookup not_a_name {value};")
             continue
         for names, literals in (("@NAMED", LITERALS), ("[colon.key colon.words]", TYPES)):
             for lit in literals:
@@ -743,13 +745,16 @@ def build_fea(font: TTFont) -> str:
     lines.append("    sub state.phrase @PHRASE_BODY' by state.phrase;")
     lines.append("    sub state.phrase [quotesingle quoteright]' @ALPHA by state.phrase;")
     # A quoted value carries on through everything, up to the quote that closes it: not one after
-    # a backslash, and not an apostrophe, which has a letter or a digit right behind it
+    # a backslash, and not an apostrophe, which has a letter or a digit right behind it. In "x\\" the
+    # two backslashes belong together, so that quote does close.
     for kind, (opens, closes) in QUOTED.items():
-        lines.append(f"    sub state.{kind} backslash' lookup to_{kind} [{closes}]' lookup to_{kind};")
+        inside = f"[state.{kind} {' '.join(f'{glyph}.open' for glyph in opens.split())}]"
+        lines.append(f"    sub {inside} backslash' lookup to_{kind} [backslash {closes}]' lookup to_{kind};")
+        if kind in ("dq", "sq"):  # YAML, SQL and PowerShell write it twice: 'it''s'
+            lines.append(f"    sub state.{kind} [{closes}]' lookup to_{kind} [{closes}]' lookup to_{kind};")
         if kind in ("sq", "csq"):
             lines.append(f"    sub state.{kind} [{closes}]' lookup to_{kind} @ALNUM;")
-        opened = " ".join(f"{glyph}.open" for glyph in opens.split())
-        lines.append(f"    sub [state.{kind} {opened}] @INSIDE_{kind.upper()}' lookup to_{kind};")
+        lines.append(f"    sub {inside} @INSIDE_{kind.upper()}' lookup to_{kind};")
     lines.append("} env_val_propagate;")
     lines.append("")
 
