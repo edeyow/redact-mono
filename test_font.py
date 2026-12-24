@@ -327,6 +327,7 @@ def run_tests(name: str) -> None:
                 ('""', "string"),  # a type name, but here it's the password
                 ("''", 'say "hi" twice'),
                 ("''", "it's me"),
+                ("''", 'true"'),  # not the word true, that would end with a '
                 ("\u201c\u201d", "(don\u2019t) tell"),
                 ("\u201e\u201c", "hunter2"),  # German quotes
             )

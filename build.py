@@ -696,8 +696,10 @@ def build_fea(font: TTFont) -> str:
         # AUTH=false and `password: string` hide nothing, but only if that is the whole value.
         # PASSWORD=trueblood99 is a password, and "true" is a word in recovery phrases.
         if gap.endswith("@QUOTE"):
-            for lit in LITERALS:
-                lines.append(f"    sub @NAMED' lookup not_a_name {gap} {' '.join(word_to_glyphs(cmap, lit))} @QUOTE;")
+            for opens, closes in QUOTED.values():
+                before = gap.replace("@QUOTE", f"[{opens}]")
+                for lit in LITERALS:
+                    lines.append(f"    sub @NAMED' lookup not_a_name {before} {' '.join(word_to_glyphs(cmap, lit))} [{closes}];")
             continue
         for names, literals in (("@NAMED", LITERALS), ("[colon.key colon.words]", TYPES)):
             for lit in literals:

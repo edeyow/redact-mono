@@ -10,8 +10,8 @@ The rules are compiled into the font files. Your text never changes, only how it
 
 | | For | Files |
 | --- | --- | --- |
-| **Redact Mono** | Editors, terminals, code. Built on Geist Mono. | [`.ttf`](dist/RedactMono-Regular.ttf) · [`.woff2`](dist/RedactMono-Regular.woff2) (49 KB) |
-| **Redact Sans** | Chat, feeds, dashboards. Built on Geist. | Regular [`.ttf`](dist/RedactSans-Regular.ttf) · [`.woff2`](dist/RedactSans-Regular.woff2) (51 KB), Bold [`.ttf`](dist/RedactSans-Bold.ttf) · [`.woff2`](dist/RedactSans-Bold.woff2) (52 KB) |
+| **Redact Mono** | Editors, terminals, code. Built on Geist Mono. | [`.ttf`](dist/RedactMono-Regular.ttf) · [`.woff2`](dist/RedactMono-Regular.woff2) (50 KB) |
+| **Redact Sans** | Chat, feeds, dashboards. Built on Geist. | Regular [`.ttf`](dist/RedactSans-Regular.ttf) · [`.woff2`](dist/RedactSans-Regular.woff2) (52 KB), Bold [`.ttf`](dist/RedactSans-Bold.ttf) · [`.woff2`](dist/RedactSans-Bold.woff2) (53 KB) |
 
 ## What it covers
 
@@ -80,7 +80,7 @@ Every app draws text its own way, and we only tested browsers. Try a fake key fi
 - **A name and a value in different styles,** like a bold `Password:` in front of a plain `hunter2`. The rules stop where the font, the size or the weight changes.
 - **Keys shown in capitals by CSS.** `text-transform: uppercase` or `capitalize` turns `sk-` into `SK-` or `Sk-`, and the font goes by the exact letters. Passwords with a name in front, emails and cards still work.
 - **Other alphabets and emoji.** Browsers hand those to the font separately, so in `"пароль 123"` or `"secret 🔑 key"` they stay readable, and so does what comes after. Accents, as in `"café"`, are covered.
-- **Unusual starts.** A value in quotes can't start with a space or any of `, ; : . ) ] } >`. One without quotes can't start with a bracket, and ends at the first space, comma or quote.
+- **Unusual starts.** A value in quotes can't start with a space, another quote or any of `, ; : . ) ] } >`. One without quotes can't start with a bracket, and ends at the first space, comma or quote. If a value starts with a key the font knows, like `sk-…`, the bar ends where that key does.
 - **Secrets it can't recognize,** like "my password is hunter2" or a random string without a name in front.
 - **Anything that reads text instead of pixels:** the clipboard, DevTools, screen readers, PDFs with selectable text.
 - **A font that didn't load.** The fallback hides nothing.
