@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Comprehensive HarfBuzz + fontTools verification suite for Redact Mono.
+Comprehensive HarfBuzz + fontTools verification suite for Redact Mono and Redact Sans.
 
-Verifies:
+Verifies, for Redact Mono Regular and Redact Sans Regular and Bold:
   1. Every target secret category redacts accurately under calt=1
   2. ss01=1 (Total Blackout) redacts prefixes, separators, and last 4 CC/SSN digits
   3. ss02=1 (Classified Tape) swaps bar.solid -> bar.hatch
@@ -10,6 +10,8 @@ Verifies:
   5. Negative controls (normal code, short hex, semver, @decorators, prose) do NOT misfire
   6. Both .ttf and .woff2 load cleanly in fontTools, have valid COLR/CPAL/name tables,
      and produce identical HarfBuzz shaping results.
+  7. What a bar covers never shows in the layout: two secrets of the same length
+     take up exactly the same space, whatever their letters are
 
 Usage:
     uv run --with fonttools --with brotli --with uharfbuzz python test_font.py
@@ -25,12 +27,9 @@ import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent
-TTF_PATH = ROOT / "dist" / "RedactMono-Regular.ttf"
-WOFF2_PATH = ROOT / "dist" / "RedactMono-Regular.woff2"
-DOCS_TTF_PATH = ROOT / "docs" / "RedactMono-Regular.ttf"
-DOCS_WOFF2_PATH = ROOT / "docs" / "RedactMono-Regular.woff2"
-
-BAR_GLYPHS = {"bar.solid", "bar.hatch"}
+FONTS = ("RedactMono-Regular", "RedactSans-Regular", "RedactSans-Bold")
+# Geist joins these letters in ordinary text
+LIGATURES = {"f_f.liga": "ff", "t_t.liga": "tt", "fi": "fi", "fl": "fl"}
 
 
 class Shaper:
@@ -44,12 +43,16 @@ class Shaper:
         if 0x00A0 in self.cmap:
             self.rev_cmap[self.cmap[0x00A0]] = "\u00A0"
 
-    def shape_glyphs(self, text: str, features: dict[str, bool] | None = None) -> list[str]:
+    def shape(self, text: str, features: dict[str, bool] | None = None) -> list[tuple[str, int]]:
+        """Each glyph on screen with the width it takes up, kerning included."""
         buf = hb.Buffer()
         buf.add_str(text)
         buf.guess_segment_properties()
         hb.shape(self.hb_font, buf, features or {})
-        return [self.glyph_order[info.codepoint] for info in buf.glyph_infos]
+        return [(self.glyph_order[i.codepoint], p.x_advance) for i, p in zip(buf.glyph_infos, buf.glyph_positions)]
+
+    def shape_glyphs(self, text: str, features: dict[str, bool] | None = None) -> list[str]:
+        return [glyph for glyph, _ in self.shape(text, features)]
 
     def render_visual(self, text: str, features: dict[str, bool] | None = None) -> str:
         """Render shaped glyphs as readable ASCII where bar.solid -> '#' and bar.hatch -> '/'."""
@@ -63,7 +66,7 @@ class Shaper:
             elif g.startswith("state."):
                 out.append(f"<{g}>")
             else:
-                out.append(self.rev_cmap.get(g, f"[{g}]"))
+                out.append(self.rev_cmap.get(g) or LIGATURES.get(g, f"[{g}]"))
         return "".join(out)
 
 
@@ -85,39 +88,64 @@ def assert_visual(
         )
 
 
-def verify_tables(ttf_path: Path, woff2_path: Path) -> tuple[TTFont, bytes]:
-    assert ttf_path.exists(), f"Missing {ttf_path}"
-    assert woff2_path.exists(), f"Missing {woff2_path}"
-    assert DOCS_TTF_PATH.exists(), f"Missing {DOCS_TTF_PATH}"
-    assert DOCS_WOFF2_PATH.exists(), f"Missing {DOCS_WOFF2_PATH}"
+def verify_tables(name: str) -> tuple[Shaper, Shaper]:
+    """Check the files of one font and return shapers for its TTF and its unpacked WOFF2."""
+    ttf_path, woff2_path = (ROOT / "dist" / f"{name}.{suffix}" for suffix in ("ttf", "woff2"))
+    for path in (ttf_path, woff2_path):
+        assert path.exists(), f"Missing {path}"
+        copied = ROOT / "docs" / path.name
+        assert copied.exists() and copied.read_bytes() == path.read_bytes(), f"{copied} is not the font in dist/"
     assert (ROOT / "OFL.txt").exists(), "Missing OFL.txt in repo root"
     assert (ROOT / "docs" / "OFL.txt").exists(), "Missing OFL.txt in docs/"
 
     ttf = TTFont(ttf_path)
     woff2 = TTFont(woff2_path)
+    family, style = name.replace("Redact", "Redact ").split("-")
 
-    for name, f in (("ttf", ttf), ("woff2", woff2)):
+    for kind, f in (("ttf", ttf), ("woff2", woff2)):
         for tbl in ("GSUB", "COLR", "CPAL", "GDEF", "hmtx", "name"):
-            assert tbl in f, f"{name} missing {tbl} table"
-        assert f["name"].getDebugName(1) == "Redact Mono", f"Unexpected family name in {name}"
-        assert len(f["CPAL"].palettes) == 4, f"Expected 4 CPAL palettes in {name}"
-        # Verify exact monospace width 600 on all custom glyphs
+            assert tbl in f, f"{name} {kind} missing {tbl} table"
+        assert f["name"].getDebugName(1) == family, f"Unexpected family name in {name} {kind}"
+        assert f["name"].getDebugName(2) == style, f"Unexpected style name in {name} {kind}"
+        assert f["OS/2"].usWeightClass == {"Regular": 400, "Bold": 700}[style], f"Wrong weight in {name} {kind}"
+        assert bool(f["head"].macStyle & 1) == bool(f["OS/2"].fsSelection & 32) == (style == "Bold")
+        assert len(f["CPAL"].palettes) == 4, f"Expected 4 CPAL palettes in {name} {kind}"
+        # One bar width in every cut, on every custom glyph
         for g in ("bar.solid", "bar.hatch", "bar.solid.fill", "bar.hatch.bg"):
-            assert f["hmtx"][g][0] == 600, f"{g} advance width != 600 in {name}"
+            assert f["hmtx"][g][0] == 600, f"{g} advance width != 600 in {name} {kind}"
 
     # Verify WOFF2 decodes cleanly back to TTF bytes for HarfBuzz cross-check
     buf = io.BytesIO()
     woff2.flavor = None
     woff2.save(buf)
-    woff2_decoded_bytes = buf.getvalue()
 
-    return ttf, woff2_decoded_bytes
+    return Shaper(ttf_path.read_bytes(), ttf), Shaper(buf.getvalue(), ttf)
 
 
-def run_tests() -> None:
-    ttf, woff2_decoded_bytes = verify_tables(TTF_PATH, WOFF2_PATH)
-    shaper = Shaper(TTF_PATH.read_bytes(), ttf)
-    shaper_woff2 = Shaper(woff2_decoded_bytes, ttf)
+def verify_bars_keep_quiet(shaper: Shaper) -> None:
+    """
+    In Redact Sans "W" is four times as wide as "i". Neither the bars nor the visible letters
+    next to them may show which one is underneath, or a screenshot gives the secret away.
+    """
+    lines = ("To: {}@{}.{} ok", "T sk-{}{}{} T", "V 0xac09{}{}{} V", "Y DB_PASSWORD={}{}{} Y", "PASS=T{}T{}T{}T.")
+    hidden = [("WWWW", "MMMMMM", "WM"), ("iiii", "llllll", "il"), ("affl", "offtti", "fi"), ("AVAV", "LYTATo", "Yo")]
+    hex_only = [("dddd", "aaaaaaaaa", "bbb"), ("1111", "fffffffff", "fff")]
+    for line in lines:
+        for features in ({"calt": True}, {"calt": True, "ss01": True}, {"calt": True, "ss02": True}):
+            shaped = {tuple(shaper.shape(line.format(*parts), features)) for parts in (hex_only if "0x" in line else hidden)}
+            assert len(shaped) == 1, f"The hidden letters change the layout of {line!r} with {features}: {shaped}"
+    for shape in ("dddd-dddd-dddd-4242", "ddd-dd-6789", "ddd.ddd.d.dd"):
+        assert len({tuple(shaper.shape(shape.replace("d", d))) for d in "0123456789"}) == 1, f"Digits show in {shape}"
+
+    # Geist has "ff", "fi", "fl" and "tt" ligatures. Formed inside a key, they would end the bars there.
+    assert_visual(shaper, "sk-offtttfifl12 0xffffttff", "sk-" + "#" * 12 + " 0xffffttff", None, "ligatures in a key")
+    assert_visual(shaper, "DB_PASSWORD=affluentffitt", "DB_PASSWORD=" + "#" * 13, None, "ligatures in a password")
+    print(f"[PASS] {len(lines) + 3} line shapes look the same whatever is under the bars")
+
+
+def run_tests(name: str) -> None:
+    print(f"== {name}")
+    shaper, shaper_woff2 = verify_tables(name)
 
     calt_on = {"calt": True}
     calt_off = {"calt": False}
@@ -256,6 +284,64 @@ def run_tests() -> None:
             "JS const password quoted",
             'const password = "top-secret-value";',
             'const password = "' + "#" * 16 + '";',
+        ),
+        # Values with spaces: covering only the first word would look safe and not be
+        (
+            "Quoted recovery phrase",
+            'MNEMONIC="abandon ability able about above absent" # keep',
+            'MNEMONIC="' + "#" * 39 + '" # keep',
+        ),
+        (
+            "Recovery phrase without quotes, in chat",
+            "seed phrase: abandon ability able about above absent",
+            "seed phrase: " + "#" * 39,
+        ),
+        (
+            "Quoted password with spaces and an apostrophe",
+            """{"password": "it's a horse, ok?", "id": 7}""",
+            '{"password": "' + "#" * 17 + '", "id": 7}',
+        ),
+        (
+            "Password that starts like a literal",
+            "PASSWORD=trueblood99 SECRET=noneofyourbusiness",
+            "PASSWORD=" + "#" * 11 + " SECRET=" + "#" * 18,
+        ),
+        ("DB_PASS", "DB_PASS=hunter2", "DB_PASS=" + "#" * 7),
+        (
+            "AWS credentials file",
+            "aws_secret_access_key = " + "wJalrXUtnFEMI/K7MDENG+bPxRfiCY",
+            "aws_secret_access_key = " + "#" * 30,
+        ),
+        # Tokens recognized by their shape
+        (
+            "Telegram bot token",
+            tok("7123456789:", "AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw"),
+            "7123456789:" + "#" * 34,
+        ),
+        (
+            "Discord bot token",
+            tok("MTE2NzQ4OTIxMDM4NDc2", "NDcw.GaBcDe.x7Kf9mPq2vL4nR8tW3yZ1aB5cD8e"),
+            "#" * 60,
+        ),
+        (
+            "Discord and Slack webhooks",
+            tok("https://discord.com/api/web", "hooks/1167/x7Kf9mPq hooks.slack", ".com/services/T01/B01/x7Kf9m"),
+            "https://discord.com/api/webhooks/" + "#" * 13 + " hooks.slack.com/services/" + "#" * 14,
+        ),
+        (
+            "Wallet export: 64 hex digits without 0x",
+            "ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
+            "ac09" + "#" * 60,
+        ),
+        (
+            "Solana private key",
+            "5Kb8kLf9zgWQnogidDA76MzPL6TsZZY36hWXMssSzNydYXYB9KF" + "4wHfRk7mPq2vL4nR8tW3yZ1aB5cD8eF9xK2mP",
+            "5Kb8" + "#" * 84,
+        ),
+        (
+            "xAI / Shopify / Notion / Slack app",
+            tok("xa", "i-9xK2mPq8vL4nR7tWab shp", "at_9f8e7d6c5b4a nt", "n_9xK2mPq8vL xap", "p-1-A0B1C2"),
+            "xai-" + "#" * 18 + " shpat_" + "#" * 12 + " ntn_" + "#" * 10 + " xapp-" + "#" * 8,
         ),
         # Credit Cards & SSN
         (
@@ -403,6 +489,11 @@ def run_tests() -> None:
         "longnum 12345678901234567890",
         "TOKEN_EXPIRY=3600 SECRET_NAME=public_label",
         "seed=42 random.seed(42)",
+        "password: string; apiKey: String, token: str = None",
+        "function validateMnemonic(mnemonic: string, wordlist: string[]): boolean",
+        "--- PASS: TestLogin (0.02s)",
+        "commit 054aa9c3f1e2d4b5a69788c7d6e5f4a3b2c1d0e9",
+        "at 12:30:45 ratio 1234:5678 MONDAY.jan.2026",
     ]
     for ctrl in negative_controls:
         assert_visual(shaper, ctrl, ctrl, calt_on, f"neg calt=1 | {ctrl}")
@@ -414,12 +505,14 @@ def run_tests() -> None:
             assert_visual(shaper, nbsp_ctrl, nbsp_ctrl, total_hatch, f"neg nbsp all-on | {ctrl}")
 
     print(f"[PASS] {len(negative_controls)} negative controls verified (zero false positives)")
-    print("ALL REDACT MONO CHECKS PASSED!")
+    verify_bars_keep_quiet(shaper)
 
 
 if __name__ == "__main__":
     try:
-        run_tests()
+        for font_name in FONTS:
+            run_tests(font_name)
+        print("ALL REDACT MONO AND REDACT SANS CHECKS PASSED!")
     except AssertionError as exc:
         print(exc, file=sys.stderr)
         sys.exit(1)
