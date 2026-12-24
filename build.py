@@ -519,7 +519,8 @@ def build_fea(font: TTFont) -> str:
         "@PHRASE_BODY = [@ENV_BODY_ANY space uni00A0 period comma semicolon parenleft parenright "
         "bracketleft bracketright braceleft braceright less greater bar grave backslash];"
     )
-    lines.append("@QUOTE = [quotedbl quotesingle];")
+    # Phones and Macs turn straight quotes into curly ones
+    lines.append("@QUOTE = [quotedbl quotesingle quotedblleft quotedblright quoteleft quoteright];")
     # Monaco (VS Code, Cursor) renders spaces as U+00A0, so match both space and NBSP
     lines.append("@SP = [space uni00A0];")
     lines.append("@EMAIL_USER_SAFE = [@ALNUM underscore plus percent];")
@@ -691,7 +692,7 @@ def build_fea(font: TTFont) -> str:
     lines.append("    sub state.env period' @ENV_BODY_ANY by state.env;")
     # A quoted value or a recovery phrase carries on through spaces, up to the closing quote
     lines.append("    sub state.phrase @PHRASE_BODY' by state.phrase;")
-    lines.append("    sub state.phrase quotesingle' @ALPHA by state.phrase;")
+    lines.append("    sub state.phrase [quotesingle quoteright]' @ALPHA by state.phrase;")
     lines.append("} env_val_propagate;")
     lines.append("")
 

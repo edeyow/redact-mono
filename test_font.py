@@ -39,7 +39,7 @@ class Shaper:
         self.hb_font = hb.Font(face)
         self.glyph_order = ttfont.getGlyphOrder()
         self.cmap = ttfont.getBestCmap()
-        self.rev_cmap = {g: chr(cp) for cp, g in self.cmap.items() if 32 <= cp < 127}
+        self.rev_cmap = {g: chr(cp) for cp, g in self.cmap.items() if 32 <= cp < 127 or 0x2018 <= cp <= 0x201D}
         if 0x00A0 in self.cmap:
             self.rev_cmap[self.cmap[0x00A0]] = "\u00A0"
 
@@ -300,6 +300,11 @@ def run_tests(name: str) -> None:
             "Quoted password with spaces and an apostrophe",
             """{"password": "it's a horse, ok?", "id": 7}""",
             '{"password": "' + "#" * 17 + '", "id": 7}',
+        ),
+        (
+            "Curly quotes, as phones and Macs type them",
+            "PASSWORD=\u201cdon\u2019t tell them\u201d ok",
+            "PASSWORD=\u201c" + "#" * 15 + "\u201d ok",
         ),
         (
             "Password that starts like a literal",
