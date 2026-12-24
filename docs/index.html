@@ -506,11 +506,11 @@ font-family: "Redact Mono";</pre></div>
       <h3>Does not protect against</h3>
       <p class="layer">The data layer: anything that gets characters.</p>
       <ul>
+        <li><b>A key that wraps</b> In Chrome and Safari, a key that breaks across two lines shows its tail, and often all of it. Use <code>white-space: pre</code></li>
         <li><b>Copy and paste</b> The clipboard gets the real secret</li>
         <li><b>DevTools, the DOM, View Source</b> It's all there</li>
         <li><b>Vector PDFs</b> The bars sit on top of live, selectable text</li>
         <li><b>Screen readers</b> They read the secret aloud</li>
-        <li><b>Line wraps inside a secret</b> In Chrome and Safari the rest of it shows on the next line. Use <code>white-space: pre</code></li>
         <li><b>Syntax highlighting in WebKit</b> In Safari's engine, a tag between a key and its value breaks the match</li>
         <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through</li>
         <li><b>Letter-spacing</b> In Chrome and Safari, any tracking switches the rules off. Add <code>font-variant-ligatures: contextual</code></li>
@@ -552,7 +552,7 @@ font-family: "Redact Mono";</pre></div>
         <li>Choose Load unpacked and pick the folder.</li>
         <li>Reload the tabs you already had open.</li>
       </ol>
-      <p class="fine">Chrome will warn that it can read and change every site. It needs that to change the font, makes no network requests and collects nothing. It can't reach text painted on a canvas, like Google Docs. Needs Chrome 119 or later; Brave, Arc and Edge work too.</p>
+      <p class="fine">Chrome will warn that it can read and change every site. It needs that to change the font, makes no network requests and collects nothing. A long key that wraps onto a second line can still show, so widen the window first. It can't reach text painted on a canvas, like Google Docs. Needs Chrome 119 or later; Brave, Arc and Edge work too.</p>
     </div>
     <figure class="popup">
       <img src="extension-popup.webp" width="320" height="500" loading="lazy" alt="The extension's popup: a Redact Everywhere switch, a per-site switch, five bar colors, page scope, Sans or Mono, Total Blackout and Classified Tape.">
