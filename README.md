@@ -11,7 +11,7 @@ The rules are compiled into the font files. Your text never changes, only how it
 | | For | Files |
 | --- | --- | --- |
 | **Redact Mono** | Editors, terminals, code. Built on Geist Mono. | [`.ttf`](dist/RedactMono-Regular.ttf) · [`.woff2`](dist/RedactMono-Regular.woff2) (50 KB) |
-| **Redact Sans** | Chat, feeds, dashboards. Built on Geist. | Regular [`.ttf`](dist/RedactSans-Regular.ttf) · [`.woff2`](dist/RedactSans-Regular.woff2) (52 KB), Bold [`.ttf`](dist/RedactSans-Bold.ttf) · [`.woff2`](dist/RedactSans-Bold.woff2) (53 KB) |
+| **Redact Sans** | Chat, feeds, dashboards. Built on Geist. | Regular [`.ttf`](dist/RedactSans-Regular.ttf) · [`.woff2`](dist/RedactSans-Regular.woff2) (53 KB), Bold [`.ttf`](dist/RedactSans-Bold.ttf) · [`.woff2`](dist/RedactSans-Bold.woff2) (54 KB) |
 
 ## What it covers
 
@@ -80,8 +80,9 @@ Every app draws text its own way, and we only tested browsers. Try a fake key fi
 - **A name and a value in different styles,** like a bold `Password:` in front of a plain `hunter2`. The rules stop where the font, the size or the weight changes.
 - **Keys shown in capitals by CSS.** `text-transform: uppercase` or `capitalize` turns `sk-` into `SK-` or `Sk-`, and the font goes by the exact letters. Passwords with a name in front, emails and cards still work.
 - **Other alphabets and emoji.** Browsers hand those to the font separately, so in `"пароль 123"` or `"secret 🔑 key"` they stay readable, and so does what comes after. Accents, as in `"café"`, are covered.
-- **Unusual starts.** A value in quotes can't start with a space, another quote or any of `, ; : . ) ] } >`. One without quotes can't start with a bracket, and ends at the first space, comma or quote. If a value starts with a key the font knows, like `sk-…`, the bar ends where that key does.
-- **Secrets it can't recognize,** like "my password is hunter2" or a random string without a name in front.
+- **Symbols in a password without quotes.** The bar stops at the first space, quote, bracket, comma, semicolon, `|`, `\`, `..` or sign like `£`, so `PASSWORD=ab(cd)` shows `(cd)`. If the password starts with one of those, or with `.`, `:` or `=`, all of it shows. In quotes or backticks everything is covered, as long as it doesn't start with a space, another quote or one of `, ; : . ) ] } >`.
+- **A value that starts with a key the font knows,** like `sk-… and more`. The bar ends where that key does.
+- **Secrets it can't recognize.** A random string, or "my password is hunter2". The font goes by how a name ends and what comes right after it: `DB_PASSWORD=hunter2` and `password: hunter2` are covered, but not `PASSWORD_2=hunter2`, `pw: hunter2`, `password:hunter2` or values lined up with extra spaces or a tab. `password = hunter2` needs quotes around the value, because `password = getPassword()` in code looks the same.
 - **Anything that reads text instead of pixels:** the clipboard, DevTools, screen readers, PDFs with selectable text.
 - **A font that didn't load.** The fallback hides nothing.
 

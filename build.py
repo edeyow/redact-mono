@@ -64,6 +64,7 @@ QUOTED = {
     "sq": ("quotesingle", "quotesingle"),
     "cdq": ("quotedblleft quotedblright quotedblbase", "quotedblleft quotedblright"),
     "csq": ("quoteleft quoteright", "quoteleft quoteright"),
+    "bt": ("grave", "grave"),  # JavaScript templates, and code in a chat message
 }
 
 # Glyphs with a twin: it looks the same and tells a later rule what comes next. They are all swapped
@@ -534,8 +535,11 @@ def build_fea(font: TTFont) -> str:
         "@PHRASE_BODY = [@ENV_BODY_ANY space uni00A0 period comma semicolon parenleft parenright "
         "bracketleft bracketright braceleft braceright less greater bar grave backslash];"
     )
-    # Phones and Macs turn straight quotes into curly ones
-    lines.append("@QUOTE = [" + " ".join(opens for opens, _ in QUOTED.values()) + "];")
+    # Phones and Macs turn straight quotes into curly ones. Backticks only count around values:
+    # in Markdown, `token`: is where an explanation of it starts.
+    name_quotes = " ".join(opens for kind, (opens, _) in QUOTED.items() if kind != "bt")
+    lines.append(f"@NAME_QUOTE = [{name_quotes}];")
+    lines.append("@QUOTE = [@NAME_QUOTE grave];")
     # Monaco (VS Code, Cursor) renders spaces as U+00A0, so match both space and NBSP
     lines.append("@SP = [space uni00A0];")
     lines.append("@EMAIL_USER_SAFE = [@ALNUM underscore plus percent];")
@@ -551,7 +555,7 @@ def build_fea(font: TTFont) -> str:
     # In "Password:", the quote after the colon closes, it doesn't open. So a value can't start with
     # anything that usually comes after a closing quote.
     after_quote = "space uni00A0 comma semicolon colon period parenright bracketright braceright greater"
-    never = {*after_quote.split(), *(glyph for pair in QUOTED.values() for glyph in " ".join(pair).split())}
+    never = {*after_quote.split(), *name_quotes.split()}
     lines.append(f"@QUOTED_START = [{' '.join(glyph for glyph in any_text if glyph not in never)} slash.uri state.tok state.hex];")
     lines.append("")
 
@@ -668,8 +672,8 @@ def build_fea(font: TTFont) -> str:
         kw_toks = " ".join("@SP" if tok == "space" else tok for tok in word_to_ci_tokens(cmap, kw))
         lines.append(f"    sub {kw_toks} [equal colon]' lookup to_words;")
         lines.append(f"    sub {kw_toks} @SP equal' lookup to_words;")
-        lines.append(f"    sub {kw_toks} @QUOTE colon' lookup to_words;")
-        lines.append(f"    sub {kw_toks} @QUOTE @SP colon' lookup to_words;")
+        lines.append(f"    sub {kw_toks} @NAME_QUOTE colon' lookup to_words;")
+        lines.append(f"    sub {kw_toks} @NAME_QUOTE @SP colon' lookup to_words;")
     # ~/.aws/credentials puts spaces around the = and no quotes
     for kw in ("SECRET_ACCESS_KEY", "SESSION_TOKEN"):
         lines.append(f"    sub {' '.join(word_to_ci_tokens(cmap, kw))} @SP equal' lookup to_loose;")
@@ -677,8 +681,8 @@ def build_fea(font: TTFont) -> str:
         kw_toks = " ".join(word_to_ci_tokens(cmap, kw) if ci else word_to_glyphs(cmap, kw))
         lines.append(f"    sub {kw_toks} [equal colon]' lookup to_key;")  # NAME=  name:
         lines.append(f"    sub {kw_toks} @SP equal' lookup to_key;")  # name = "..."
-        lines.append(f"    sub {kw_toks} @QUOTE colon' lookup to_key;")  # "name":
-        lines.append(f"    sub {kw_toks} @QUOTE @SP colon' lookup to_key;")  # "name" :
+        lines.append(f"    sub {kw_toks} @NAME_QUOTE colon' lookup to_key;")  # "name":
+        lines.append(f"    sub {kw_toks} @NAME_QUOTE @SP colon' lookup to_key;")  # "name" :
     # DB_PASS=value. Not "PASS: value", which is what test runners print.
     lines.append("    sub P A S S equal' lookup to_key;")
     lines.append("} secret_names;")

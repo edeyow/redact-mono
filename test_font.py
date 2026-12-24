@@ -330,6 +330,7 @@ def run_tests(name: str) -> None:
                 ("''", 'true"'),  # not the word true, that would end with a '
                 ("\u201c\u201d", "(don\u2019t) tell"),
                 ("\u201e\u201c", "hunter2"),  # German quotes
+                ("``", "it's (\"me\") ${too}"),
             )
         ),
         ("Accents without quotes", "PASSWORD=\u00fcber-caf\u00e9 ok", "PASSWORD=#########" + " ok"),
@@ -516,6 +517,7 @@ def run_tests(name: str) -> None:
         """{"password": "none", 'mnemonic': 'null'} PASSWORD="" SECRET=''""",
         # The quote after these colons closes. It doesn't open a value.
         """{"label": "Password:", "type": "x"} <input placeholder="Password:"/> <input title="Token: " id="y">""",
+        "Set `password:` first. `token`: The token. TOKEN=`` secret: `true`",
         "session_token = get_token() aws_session_token = creds.token self.session_token = None",
         "@decorator @override @media @keyframes @types/node @vercel/analytics",
         "foo@bar user@localhost",

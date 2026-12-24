@@ -58,7 +58,7 @@
     <div class="pitch-side">
       <p>Redact Mono draws black bars over API keys, passwords, card numbers and emails while you type them. Redact Sans does it for chat and dashboards. The rules are compiled into the font files, so covering takes no script. What you type on this page never leaves your browser.</p>
       <p class="actions">
-        <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>145 KB</small></a>
+        <a class="btn btn-ink" href="RedactMono-Regular.ttf" download>Download .ttf <small>148 KB</small></a>
         <a class="btn" href="#extension">Chrome extension</a>
       </p>
     </div>
@@ -314,7 +314,7 @@ font-family: "Redact Mono";</pre></div>
   <div class="wrap">
     <div class="intro">
       <h2 id="how-h">How a font does this</h2>
-      <p>A font can swap one glyph for another depending on its neighbors. That's how <i>f</i> and <i>i</i> become a ligature. Redact Mono chains 42 of those lookups into a small state machine. These strips are a recording of HarfBuzz, the text shaper in Chrome and Firefox, running this exact font file one lookup at a time.</p>
+      <p>A font can swap one glyph for another depending on its neighbors. That's how <i>f</i> and <i>i</i> become a ligature. Redact Mono chains 45 of those lookups into a small state machine. These strips are a recording of HarfBuzz, the text shaper in Chrome and Firefox, running this exact font file one lookup at a time.</p>
     </div>
 
     <div class="table" id="table">
@@ -464,7 +464,7 @@ font-family: "Redact Mono";</pre></div>
     <div class="page page-free">
       <p class="docline" aria-hidden="true">Approved For Release 2026/12/23 : RM-001</p>
       <svg class="stamp" viewBox="0 0 330 116" role="img" aria-label="Stamp: released in full"><g filter="url(#ink)"><rect x="7" y="7" width="316" height="102" rx="7"/><text x="165" y="77" textLength="280" lengthAdjust="spacingAndGlyphs" font-size="58">RELEASED IN FULL</text></g></svg>
-      <p>Look-alikes the font leaves alone. The test suite runs 34 lines like these with every feature on, and none of them misfire.</p>
+      <p>Look-alikes the font leaves alone. The test suite runs 35 lines like these with every feature on, and none of them misfire.</p>
       <dl>
         <div><dt class="rm">const x = 42;</dt><dd>nothing is named here</dd></div>
         <div><dt class="rm">0xff</dt><dd>a key needs 16 digits</dd></div>
@@ -514,7 +514,8 @@ font-family: "Redact Mono";</pre></div>
         <li><b>DevTools, the DOM, View Source</b> It's all there</li>
         <li><b>Vector PDFs</b> The bars sit on top of live, selectable text</li>
         <li><b>Screen readers</b> They read the secret aloud</li>
-        <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through. So does a quoted password that starts with a space, a dot or a closing bracket</li>
+        <li><b>Symbols in a password without quotes</b> The bar stops at the first space, quote, bracket, comma, semicolon, pipe or backslash. In quotes they're covered, unless the password starts with a space, another quote, or punctuation like a dot or a closing bracket</li>
+        <li><b>Formats it doesn't know</b> A random string with no prefix or key name gets through. So do <code>pw: hunter2</code>, <code>PASSWORD_2=hunter2</code> and, with spaces but no quotes, <code>password = hunter2</code></li>
         <li><b>Letter-spacing</b> In Chrome and Safari, any tracking switches the rules off. Add <code>font-feature-settings: "calt" 1</code></li>
         <li><b>A font that failed to load</b> The fallback hides nothing</li>
       </ul>
@@ -537,7 +538,7 @@ font-family: "Redact Mono";</pre></div>
       <div class="also">
         <p>For everything that isn't a browser, take the font itself.</p>
         <p class="actions">
-          <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>145 KB</small></a>
+          <a class="btn" href="RedactMono-Regular.ttf" download>Download .ttf <small>148 KB</small></a>
           <a class="btn" href="RedactMono-Regular.woff2" download>Download .woff2 <small>50 KB</small></a>
         </p>
       </div>
@@ -546,7 +547,7 @@ font-family: "Redact Mono";</pre></div>
       <p class="lead"><strong>Redact Mono Everywhere</strong> is a Chrome extension that sets any page in Redact Sans and its code in Redact Mono: Slack, GitHub, Stripe, AWS, email bodies and other frames included. It's on as soon as you install it. Look for the red ON badge before you share, and press Alt+Shift+R to switch it off and on.</p>
       <p class="actions">
         <a class="btn btn-ink" href="https://github.com/edeyow/redact-mono-extension">Get the extension</a>
-        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>178 KB</small></a>
+        <a class="btn" href="https://github.com/edeyow/redact-mono-extension/releases/latest/download/redact-mono-extension.zip">Download .zip <small>180 KB</small></a>
       </p>
       <ol class="how-to">
         <li>Unzip it, then open <code>chrome://extensions</code>.</li>
@@ -573,13 +574,13 @@ font-family: "Redact Mono";</pre></div>
     <div class="dl">
       <strong>Redact Mono</strong>
       <span>For editors, terminals and code</span>
-      <p><b>Regular</b> <a href="RedactMono-Regular.ttf" download aria-label="Redact Mono Regular .ttf, 145 KB">.ttf <small>145 KB</small></a> <a href="RedactMono-Regular.woff2" download aria-label="Redact Mono Regular .woff2, 50 KB">.woff2 <small>50 KB</small></a></p>
+      <p><b>Regular</b> <a href="RedactMono-Regular.ttf" download aria-label="Redact Mono Regular .ttf, 148 KB">.ttf <small>148 KB</small></a> <a href="RedactMono-Regular.woff2" download aria-label="Redact Mono Regular .woff2, 50 KB">.woff2 <small>50 KB</small></a></p>
     </div>
     <div class="dl">
       <strong>Redact Sans</strong>
       <span>For chat, feeds and dashboards</span>
-      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 146 KB">.ttf <small>146 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 52 KB">.woff2 <small>52 KB</small></a></p>
-      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 146 KB">.ttf <small>146 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 53 KB">.woff2 <small>53 KB</small></a></p>
+      <p><b>Regular</b> <a href="RedactSans-Regular.ttf" download aria-label="Redact Sans Regular .ttf, 148 KB">.ttf <small>148 KB</small></a> <a href="RedactSans-Regular.woff2" download aria-label="Redact Sans Regular .woff2, 53 KB">.woff2 <small>53 KB</small></a></p>
+      <p><b>Bold</b> <a href="RedactSans-Bold.ttf" download aria-label="Redact Sans Bold .ttf, 148 KB">.ttf <small>148 KB</small></a> <a href="RedactSans-Bold.woff2" download aria-label="Redact Sans Bold .woff2, 54 KB">.woff2 <small>54 KB</small></a></p>
     </div>
     <svg class="stamp stamp-declass" viewBox="0 0 460 210" role="img" aria-label="Stamp: declassified. Authority: SIL Open Font License 1.1. By: edeyow. Date: 23 December 2026.">
       <g filter="url(#ink)"><rect x="8" y="8" width="444" height="194" rx="8"/><text x="230" y="88" textLength="400" lengthAdjust="spacingAndGlyphs" font-size="78">DECLASSIFIED</text><path d="M30 106h400" stroke-width="4"/></g>
