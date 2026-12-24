@@ -464,7 +464,7 @@ font-family: "Redact Mono";</pre></div>
     <div class="page page-free">
       <p class="docline" aria-hidden="true">Approved For Release 2026/12/23 : RM-001</p>
       <svg class="stamp" viewBox="0 0 330 116" role="img" aria-label="Stamp: released in full"><g filter="url(#ink)"><rect x="7" y="7" width="316" height="102" rx="7"/><text x="165" y="77" textLength="280" lengthAdjust="spacingAndGlyphs" font-size="58">RELEASED IN FULL</text></g></svg>
-      <p>Look-alikes the font leaves alone. The test suite runs 30 lines like these with every feature on, and none of them misfire.</p>
+      <p>Look-alikes the font leaves alone. The test suite runs 32 lines like these with every feature on, and none of them misfire.</p>
       <dl>
         <div><dt class="rm">const x = 42;</dt><dd>nothing is named here</dd></div>
         <div><dt class="rm">0xff</dt><dd>a key needs 16 digits</dd></div>
@@ -627,7 +627,6 @@ font-family: "Redact Mono";</pre></div>
 
 .redacted {
   font-family: "Redact Mono", monospace;
-  font-variant-ligatures: contextual;
   font-feature-settings: "calt" 1; /* add "ss01" 1, "ss02" 1 */
   font-palette: --redact-chalk;    /* leave out for black bars */
   white-space: pre;                /* a wrapped secret can show its tail */
@@ -732,7 +731,6 @@ return config</pre>
 .HyperMD-codeblock, .HyperMD-codeblock span,
 .cm-inline-code {
   font-family: "Redact Mono", monospace !important;
-  font-variant-ligatures: contextual !important;
   font-feature-settings: "calt" 1 !important;
   white-space: pre !important;
 }</pre>
@@ -750,7 +748,6 @@ return config</pre>
   pre, pre span, code, code span, textarea,
   .notion-code-block, .notion-code-block span {
     font-family: "Redact Mono", monospace !important;
-    font-variant-ligatures: contextual !important;
     font-feature-settings: "calt" 1 !important;
     white-space: pre !important;
   }
