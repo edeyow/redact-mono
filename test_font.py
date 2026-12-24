@@ -39,9 +39,7 @@ class Shaper:
         self.hb_font = hb.Font(face)
         self.glyph_order = ttfont.getGlyphOrder()
         self.cmap = ttfont.getBestCmap()
-        self.rev_cmap = {g: chr(cp) for cp, g in self.cmap.items() if 32 <= cp < 127 or 0x2018 <= cp <= 0x201D}
-        if 0x00A0 in self.cmap:
-            self.rev_cmap[self.cmap[0x00A0]] = "\u00A0"
+        self.rev_cmap = {g: chr(cp) for cp, g in sorted(self.cmap.items(), reverse=True)}
 
     def shape(self, text: str, features: dict[str, bool] | None = None) -> list[tuple[str, int]]:
         """Each glyph on screen with the width it takes up, kerning included."""
@@ -66,7 +64,7 @@ class Shaper:
             elif g.startswith("state."):
                 out.append(f"<{g}>")
             else:
-                out.append(self.rev_cmap.get(g) or LIGATURES.get(g, f"[{g}]"))
+                out.append(LIGATURES.get(g) or self.rev_cmap.get(g, f"[{g}]"))
         return "".join(out)
 
 
@@ -316,6 +314,26 @@ def run_tests(name: str) -> None:
         ("The same without quotes", "seed phrase: true ability able", "seed phrase: " + "#" * 17),
         ("Passwords that start with a literal", 'PASSWORD="false alarm 99" SECRET=none.of.this', 'PASSWORD="' + "#" * 14 + '" SECRET=' + "#" * 12),
         ("Quoted name of a recovery phrase", '{"recovery phrase": "abandon ability"}', '{"recovery phrase": "' + "#" * 15 + '"}'),
+        # Inside quotes, everything up to the closing quote is the value
+        *(
+            (f"Quoted value: {secret}", f"PASSWORD={quotes[0]}{secret}{quotes[1]} ok", f"PASSWORD={quotes[0]}{'#' * len(secret)}{quotes[1]} ok")
+            for quotes, secret in (
+                ('""', "(secret) phrase"),
+                ('""', "[brackets] {too} <tag>"),
+                ('""', "caf\u00e9 secret \u2013 50\u20ac"),
+                ('""', "hello'123 more"),
+                ('""', "it\u2019s \u201cquoted\u201d inside"),
+                ('""', 'escaped \\" quote'),
+                ('""', "string"),  # a type name, but here it's the password
+                ("''", 'say "hi" twice'),
+                ("''", "it's me"),
+                ("\u201c\u201d", "(don\u2019t) tell"),
+                ("\u201e\u201c", "hunter2"),  # German quotes
+            )
+        ),
+        ("Accents without quotes", "PASSWORD=\u00fcber-caf\u00e9 ok", "PASSWORD=#########" + " ok"),
+        ("AWS secret key in Python", 'aws_secret_access_key = "wJalr/K7MDENG" # x', 'aws_secret_access_key = "' + "#" * 13 + '" # x'),
+        ("AWS session token", "aws_session_token = " + "IQoJb3JpZ2luX2VjEJrwEaCXVz", "aws_session_token = " + "#" * 26),
         ("DB_PASS", "DB_PASS=hunter2", "DB_PASS=" + "#" * 7),
         (
             "AWS credentials file",
@@ -494,7 +512,10 @@ def run_tests(name: str) -> None:
         "if (password == expected && token === null) {}",
         "AUTH=false TOKEN=null SECRET=undefined",
         "AUTH=false other TOKEN=true. mnemonic: string, name: string",
-        """{"password": "string", 'mnemonic': 'none'}""",
+        """{"password": "none", 'mnemonic': 'null'} PASSWORD="" SECRET=''""",
+        # The quote after these colons closes. It doesn't open a value.
+        """{"label": "Password:", "type": "x"} <input placeholder="Password:"/> <input title="Token: " id="y">""",
+        "session_token = get_token() aws_session_token = creds.token self.session_token = None",
         "@decorator @override @media @keyframes @types/node @vercel/analytics",
         "foo@bar user@localhost",
         "re_match re_compile re_search",

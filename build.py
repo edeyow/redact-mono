@@ -18,6 +18,7 @@ from __future__ import annotations
 import copy
 import io
 import shutil
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -57,6 +58,14 @@ HATCH_STRIPE_W = 76
 HATCH_X0 = BAR_X0
 HATCH_X1 = BAR_X1
 
+# How a quoted value opens and closes. Each kind has a marker of its own, so a ' inside "..." ends nothing.
+QUOTED = {
+    "dq": ("quotedbl", "quotedbl"),
+    "sq": ("quotesingle", "quotesingle"),
+    "cdq": ("quotedblleft quotedblright quotedblbase", "quotedblleft quotedblright"),
+    "csq": ("quoteleft quoteright", "quoteleft quoteright"),
+}
+
 # Glyphs with a twin: it looks the same and tells a later rule what comes next. They are all swapped
 # back at the end. Hanging the rules on these few characters, and not on the letters of the secret,
 # is what keeps the font fast: an ordinary letter has almost nothing to check.
@@ -66,10 +75,12 @@ TWINS = {
     "words": ("equal", "colon"),  # a recovery phrase follows
     "loose": ("equal",),  # a value follows after a space, without quotes
     "uri": ("slash",),  # the credentials of a database URL follow
+    "open": tuple(" ".join(opens for opens, _ in QUOTED.values()).split()),  # a quoted value follows
 }
 
 # Config values and type names that never need a bar
-LITERALS = ("true", "false", "null", "none", "undefined", "TRUE", "FALSE", "NULL", "None", "string", "String", "str")
+LITERALS = ("true", "false", "null", "none", "undefined", "TRUE", "FALSE", "NULL", "None")
+TYPES = ("string", "String", "str")  # only in an annotation: `password: string`, but "string" can be a password
 
 
 def fetch(name: str, url: str) -> Path:
@@ -228,6 +239,7 @@ def add_custom_glyphs(font: TTFont) -> None:
         "state.tok": (solid_rect, BAR_X0),
         "state.env": (solid_rect, BAR_X0),
         "state.phrase": (solid_rect, BAR_X0),
+        **{f"state.{kind}": (solid_rect, BAR_X0) for kind in QUOTED},
         "state.hex": (solid_rect, BAR_X0),
         "state.cc": (solid_rect, BAR_X0),
         "state.email_at": (solid_rect, BAR_X0),
@@ -500,10 +512,13 @@ def build_fea(font: TTFont) -> str:
     lines.append("@PREFIX_STRICT = [@ALNUM underscore hyphen];")
     lines.append("@TOK_BODY = [@ALNUM underscore hyphen plus slash equal];")
     lines.append("@TOK_CHAR = [@TOK_BODY period];")
+    # Everything a character can turn into, except the two line separators
+    any_text = sorted({glyph for char, glyph in cmap.items() if char not in (0x2028, 0x2029)})
+    accented = sorted({glyph for char, glyph in cmap.items() if char > 0x7F and unicodedata.category(chr(char))[0] in "LMN"})
     # Values in .env / JSON / YAML (excludes whitespace, quotes, commas, semicolons, brackets, =)
     lines.append(
         "@ENV_START = [@ALNUM underscore hyphen plus slash at exclam numbersign dollar "
-        "percent asciicircum ampersand asterisk asciitilde question];"
+        f"percent asciicircum ampersand asterisk asciitilde question {' '.join(accented)}];"
     )
     lines.append(
         "@ENV_BODY = [@ENV_START equal colon];"
@@ -514,21 +529,30 @@ def build_fea(font: TTFont) -> str:
     names = " ".join(f"{g}.{note}" for note in ("key", "words", "loose") for g in TWINS[note])
     lines.append(f"@NAMED = [{names}];")
     lines.append("@ENV_BODY_ANY = [@ENV_BODY @NAMED slash.uri];")
-    # Inside quotes a value can hold spaces and punctuation too
+    # A recovery phrase can hold spaces and punctuation too
     lines.append(
         "@PHRASE_BODY = [@ENV_BODY_ANY space uni00A0 period comma semicolon parenleft parenright "
         "bracketleft bracketright braceleft braceright less greater bar grave backslash];"
     )
     # Phones and Macs turn straight quotes into curly ones
-    lines.append("@QUOTE = [quotedbl quotesingle quotedblleft quotedblright quoteleft quoteright];")
+    lines.append("@QUOTE = [" + " ".join(opens for opens, _ in QUOTED.values()) + "];")
     # Monaco (VS Code, Cursor) renders spaces as U+00A0, so match both space and NBSP
     lines.append("@SP = [space uni00A0];")
     lines.append("@EMAIL_USER_SAFE = [@ALNUM underscore plus percent];")
     lines.append("@EMAIL_DOM_CHAR = [@ALNUM hyphen];")
     lines.append(
         "@ALL_STATES = [state.tok state.env state.phrase state.hex state.cc "
-        "state.email_at state.email_l state.email_r state.ip];"
+        "state.email_at state.email_l state.email_r state.ip " + " ".join(f"state.{kind}" for kind in QUOTED) + "];"
     )
+    lines.append(f"@ANYTHING = [{' '.join(any_text)} @NAMED slash.uri @ALL_STATES];")
+    for kind, (_, closes) in QUOTED.items():
+        inside = [glyph for glyph in any_text if glyph not in closes.split()]
+        lines.append(f"@INSIDE_{kind.upper()} = [{' '.join(inside)} @NAMED slash.uri @ALL_STATES];")
+    # In "Password:", the quote after the colon closes, it doesn't open. So a value can't start with
+    # anything that usually comes after a closing quote.
+    after_quote = "space uni00A0 comma semicolon colon period parenright bracketright braceright greater"
+    never = {*after_quote.split(), *(glyph for pair in QUOTED.values() for glyph in " ".join(pair).split())}
+    lines.append(f"@QUOTED_START = [{' '.join(glyph for glyph in any_text if glyph not in never)} slash.uri state.tok state.hex];")
     lines.append("")
 
     # ------------------------------------------------------------------
@@ -647,7 +671,8 @@ def build_fea(font: TTFont) -> str:
         lines.append(f"    sub {kw_toks} @QUOTE colon' lookup to_words;")
         lines.append(f"    sub {kw_toks} @QUOTE @SP colon' lookup to_words;")
     # ~/.aws/credentials puts spaces around the = and no quotes
-    lines.append(f"    sub {' '.join(word_to_ci_tokens(cmap, 'SECRET_ACCESS_KEY'))} @SP equal' lookup to_loose;")
+    for kw in ("SECRET_ACCESS_KEY", "SESSION_TOKEN"):
+        lines.append(f"    sub {' '.join(word_to_ci_tokens(cmap, kw))} @SP equal' lookup to_loose;")
     for kw, ci in env_keywords:
         kw_toks = " ".join(word_to_ci_tokens(cmap, kw) if ci else word_to_glyphs(cmap, kw))
         lines.append(f"    sub {kw_toks} [equal colon]' lookup to_key;")  # NAME=  name:
@@ -670,24 +695,35 @@ def build_fea(font: TTFont) -> str:
             lines.append(f"    sub @NAMED' lookup not_a_name {gap} {' '.join(word_to_glyphs(cmap, scheme)[:-1])} slash.uri;")
         # AUTH=false and `password: string` hide nothing, but only if that is the whole value.
         # PASSWORD=trueblood99 is a password, and "true" is a word in recovery phrases.
-        for lit in LITERALS:
-            word = " ".join(word_to_glyphs(cmap, lit))
-            if gap.endswith("@QUOTE"):
-                lines.append(f"    sub @NAMED' lookup not_a_name {gap} {word} @QUOTE;")
-                continue
-            lines.append(f"    ignore sub @NAMED' {gap} {word} @ENV_BODY_ANY;")
-            lines.append(f"    ignore sub @NAMED' {gap} {word} period @ENV_BODY_ANY;")
-            lines.append(f"    ignore sub @WORDS' {gap} {word} @SP @ALPHA;")
-            lines.append(f"    sub @NAMED' lookup not_a_name {gap} {word};")
+        if gap.endswith("@QUOTE"):
+            for lit in LITERALS:
+                lines.append(f"    sub @NAMED' lookup not_a_name {gap} {' '.join(word_to_glyphs(cmap, lit))} @QUOTE;")
+            continue
+        for names, literals in (("@NAMED", LITERALS), ("[colon.key colon.words]", TYPES)):
+            for lit in literals:
+                word = " ".join(word_to_glyphs(cmap, lit))
+                lines.append(f"    ignore sub {names}' {gap} {word} @ENV_BODY_ANY;")
+                lines.append(f"    ignore sub {names}' {gap} {word} period @ENV_BODY_ANY;")
+                lines.append(f"    ignore sub @WORDS' {gap} {word} @SP @ALPHA;")
+                lines.append(f"    sub {names}' lookup not_a_name {gap} {word};")
     lines.append("} harmless_values;")
+    lines.append("")
+
+    for kind in QUOTED:
+        lines.append(f"lookup to_{kind} {{ sub @ANYTHING by state.{kind}; }} to_{kind};")
     lines.append("")
 
     # What can stand between the name and the value, and how far the value runs
     lines.append("lookup env_val_trigger {")
-    for before in ("[slash.uri equal.key]", "[colon.key equal.loose] @SP"):
+    for before in ("[slash.uri equal.key]", "colon.key @SP"):
         lines.append(f"    sub {before} @ENV_START' lookup to_env;")
-    for before in ("@WORDS", "@WORDS @SP", "[equal.key colon.key @WORDS] @QUOTE", "[equal.key colon.key @WORDS] @SP @QUOTE"):
+    # Code says session_token = get_token() a lot. A real one is much longer.
+    lines.append(f"    sub equal.loose @SP @TOK_BODY' lookup to_env {' '.join(['@TOK_BODY'] * 19)};")
+    for before in ("@WORDS", "@WORDS @SP"):
         lines.append(f"    sub {before} @ENV_START' lookup to_phrase;")
+    for gap in ("", "@SP "):
+        lines.append(f"    ignore sub @NAMED {gap}@QUOTE' slash greater;")  # placeholder="Password:"/>
+        lines.append(f"    sub @NAMED {gap}@QUOTE' lookup to_open @QUOTED_START;")
     lines.append("} env_val_trigger;")
     lines.append("")
 
@@ -697,9 +733,17 @@ def build_fea(font: TTFont) -> str:
     lines.append("lookup env_val_propagate {")
     lines.append("    sub state.env @ENV_BODY_ANY' by state.env;")
     lines.append("    sub state.env period' @ENV_BODY_ANY by state.env;")
-    # A quoted value or a recovery phrase carries on through spaces, up to the closing quote
+    # A recovery phrase carries on through spaces, up to a quote or the end of the line
     lines.append("    sub state.phrase @PHRASE_BODY' by state.phrase;")
     lines.append("    sub state.phrase [quotesingle quoteright]' @ALPHA by state.phrase;")
+    # A quoted value carries on through everything, up to the quote that closes it: not one after
+    # a backslash, and not an apostrophe, which has a letter or a digit right behind it
+    for kind, (opens, closes) in QUOTED.items():
+        lines.append(f"    sub state.{kind} backslash' lookup to_{kind} [{closes}]' lookup to_{kind};")
+        if kind in ("sq", "csq"):
+            lines.append(f"    sub state.{kind} [{closes}]' lookup to_{kind} @ALNUM;")
+        opened = " ".join(f"{glyph}.open" for glyph in opens.split())
+        lines.append(f"    sub [state.{kind} {opened}] @INSIDE_{kind.upper()}' lookup to_{kind};")
     lines.append("} env_val_propagate;")
     lines.append("")
 

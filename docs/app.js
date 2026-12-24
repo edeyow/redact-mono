@@ -448,10 +448,10 @@ const ROLLS = {
   key: {
     text: join("sk", "-proj-9xK2mPq8vL4n"),
     passes: [
-      [14, "api_prefix", 1, "..g................."], [15, "api_first", 1, "..gt................"], [16, "api_prefix_done", 1, "...t................"],
-      [17, "api_tok_propagate", 2, "...ttttttttttttttttt"],
+      [15, "api_prefix", 1, "..g................."], [16, "api_first", 1, "..gt................"], [17, "api_prefix_done", 1, "...t................"],
+      [18, "api_tok_propagate", 2, "...ttttttttttttttttt"],
     ],
-    ss01: [39, SS01, 3, "###ttttttttttttttttt"],
+    ss01: [44, SS01, 3, "###ttttttttttttttttt"],
     ends: ["...#################", "####################"],
     say: [
       "The font finds sk- at a word boundary with at least six key characters after it, and marks the hyphen. That turns the next character into a marker glyph, state.tok, and the hyphen goes back to normal.",
@@ -462,7 +462,7 @@ const ROLLS = {
   email: {
     text: "alice@acme.dev",
     passes: [
-      [31, "email_seed", 1, ".....@........"], [32, "email_fwd", 2, ".....@rrrrrrrr"], [34, "email_bwd", 3, "lllll@rrrrrrrr"],
+      [36, "email_seed", 1, ".....@........"], [37, "email_fwd", 2, ".....@rrrrrrrr"], [39, "email_bwd", 3, "lllll@rrrrrrrr"],
     ],
     ends: ["##############", "##############"],
     say: [
@@ -473,8 +473,8 @@ const ROLLS = {
   },
   card: {
     text: "4242-4242-4242-4242",
-    passes: [[29, "cc_redact", 1, "cccc.cccc.cccc....."]],
-    ss01: [39, SS01, 3, "cccc#cccc#cccc#####"],
+    passes: [[34, "cc_redact", 1, "cccc.cccc.cccc....."]],
+    ss01: [44, SS01, 3, "cccc#cccc#cccc#####"],
     ends: ["####.####.####.....", "###################"],
     say: [
       "All sixteen digits and their dashes have to match before anything changes. Then twelve digits flip at once, and the last four never do.",
@@ -484,8 +484,8 @@ const ROLLS = {
   },
   hex: {
     text: "0xac0974bec39a17e36ba4",
-    passes: [[19, "hex_key_trigger", 1, "......h..............."], [20, "hex_key_propagate", 2, "......hhhhhhhhhhhhhhhh"]],
-    ss01: [39, SS01, 3, "######hhhhhhhhhhhhhhhh"],
+    passes: [[20, "hex_key_trigger", 1, "......h..............."], [21, "hex_key_propagate", 2, "......hhhhhhhhhhhhhhhh"]],
+    ss01: [44, SS01, 3, "######hhhhhhhhhhhhhhhh"],
     ends: ["......################", "######################"],
     say: [
       "0x plus at least sixteen hex digits. The first four stay readable so you can tell two keys apart. The fifth becomes state.hex.",
@@ -500,7 +500,7 @@ const ROLLS = {
     say: [
       "Four hex digits. The rule wants sixteen, so it never fires.",
       "No marker, nothing to pass along.",
-      "None of the font's 42 lookups match this string, with ss01 on or off.",
+      "None of the font's 47 lookups match this string, with ss01 on or off.",
     ],
   },
 };
@@ -541,8 +541,8 @@ function load() {
   if (black && ss01) run.push(ss01);
   const end = ends[Number(black)];
   if (end.includes("#")) {
-    run.push([40, "finalize_bars", 4, end]);
-    if (hatch) run.push([41, "ss02_hatch_bars", 4, end.replaceAll("#", "/")]);
+    run.push([45, "finalize_bars", 4, end]);
+    if (hatch) run.push([46, "ss02_hatch_bars", 4, end.replaceAll("#", "/")]);
   }
   scrub.max = run.length;
   scrub.disabled = $("play").disabled = !run.length;
